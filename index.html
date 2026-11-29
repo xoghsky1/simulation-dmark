@@ -236,6 +236,7 @@ body.touch #chatlog{bottom:calc(210px + env(safe-area-inset-bottom));width:min(5
 <script>
 // 주요 업데이트 (최신이 위). 배포할 때마다 맨 위에 한 줄 추가 + 버전 올리기
 window.CHANGELOG = [
+  ['1.43','11/30 08:50','🏷 거리 행인 이름을 보이는 모습대로 (회색티 캡모자·분홍옷 긴머리·빨간 책가방·백발 지팡이·흰 멍멍이 등)'],
   ['1.42','11/29 22:20','🐛 거리에서 점프하면 22층 낙사하던 버그 수정 · 🚪 창주 외출은 현관→복도→엘리베이터 (가끔 베란다 점프!) · 떨어진 사람이 안 보이던 버그 수정'],
   ['1.41','11/29 21:40','🚨 경찰 수배 (★ 별, 경찰·순찰차·테이저건, 숨으면 해제) · 🏏 무기 5종 줍기 · 🚪 창주 외출 + 밖에서 한마바키로 행인 폭행'],
   ['1.40','11/29 21:10','📱 버튼 정리 (전투 패드 + 상황별 버튼 + 🍶 술·말 메뉴), 이동 중 버튼 동시 터치, 가로모드 최적화'],
@@ -292,7 +293,7 @@ window.CHANGELOG = [
 </script>
 <script>
 // 옛 버전이 캐시에 남아 친구끼리 안 보이는 일 방지: 새 버전이 올라오면 자동 새로고침
-window.APP_VER='v20261129g';
+window.APP_VER='v20261129h';
 setInterval(function(){
   fetch(location.pathname+'?ver='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
     var m=t.match(/APP_VER='([^']+)'/); if(m&&m[1]!==window.APP_VER) location.reload();
@@ -1492,15 +1493,15 @@ setInterval(()=>{ const all=[]; if (me) all.push(me); others.forEach(o=>all.push
    때리면 맞고 → 때린 사람한테 달려가서 반격 (창주처럼). 반격 판정은 맞는 사람 화면에서 하고 'snatk'로 알림 ---------------- */
 const SNPC = (()=>{
   const DEFS=[
-    { id:'sn0', name:'아저씨', color:'#4a5568', kind:'man',   axis:'x', lane:203.3, a:-55, b:22, sp:1.1, ph:0.00, line:['어이 젊은이!','이 녀석이 어디서!','허허 참 나…'] },
-    { id:'sn1', name:'아저씨', color:'#7a5c3a', kind:'man',   axis:'x', lane:227.4, a:-55, b:18, sp:1.0, ph:0.40, line:['뭐야 이 사람!','경찰 부른다!','에헤이~'] },
-    { id:'sn2', name:'아가씨', color:'#e86bb3', kind:'woman', axis:'x', lane:204.6, a:-50, b:21, sp:1.25, ph:0.25, line:['꺄악! 뭐예요?!','미쳤나봐 진짜','아 짜증나!!'] },
-    { id:'sn3', name:'아가씨', color:'#f5cd3d', kind:'woman', axis:'x', lane:227.9, a:24, b:85, sp:1.2, ph:0.70, line:['헐 대박…','저리 가요!','신고할 거예요!'] },
-    { id:'sn4', name:'학생',   color:'#3f7fe8', kind:'teen',  axis:'z', lane:16,    a:165, b:205, sp:1.5, ph:0.55, line:['아 왜요!!','엄마한테 이를 거야','덤벼요 덤벼!'] },
-    { id:'sn5', name:'할머니', color:'#8d6e9c', kind:'grandma',axis:'x', lane:202.6, a:31, b:90, sp:0.7, ph:0.15, line:['아이고 이놈아!','요즘 것들은…','지팡이 맛 좀 볼래?'] },
-    { id:'sn6', name:'🐕 뽀삐', kind:'dog', follow:'sn2', off:-0.9, side:0.55, line:['왈왈!! 🐕','으르르르…','멍멍멍!!'] },
-    { id:'sn7', name:'🐕 초코', kind:'dog', follow:'sn1', off:-0.9, side:-0.55, line:['컹컹!!','으르렁…','왈!'] },
-    { id:'sn8', name:'🐶 콩이', kind:'dog', follow:'sn5', off:-0.8, side:0.5, line:['깽깽!','앙앙!!','으르르…'] },
+    { id:'sn0', name:'회색티 캡모자', color:'#4a5568', kind:'man',   axis:'x', lane:203.3, a:-55, b:22, sp:1.1, ph:0.00, line:['어이 젊은이!','이 녀석이 어디서!','허허 참 나…'] },
+    { id:'sn1', name:'갈색점퍼 캡모자', color:'#7a5c3a', kind:'man',   axis:'x', lane:227.4, a:-55, b:18, sp:1.0, ph:0.40, line:['뭐야 이 사람!','경찰 부른다!','에헤이~'] },
+    { id:'sn2', name:'분홍옷 긴머리', color:'#e86bb3', kind:'woman', axis:'x', lane:204.6, a:-50, b:21, sp:1.25, ph:0.25, line:['꺄악! 뭐예요?!','미쳤나봐 진짜','아 짜증나!!'] },
+    { id:'sn3', name:'노란옷 긴머리', color:'#f5cd3d', kind:'woman', axis:'x', lane:227.9, a:24, b:85, sp:1.2, ph:0.70, line:['헐 대박…','저리 가요!','신고할 거예요!'] },
+    { id:'sn4', name:'빨간 책가방', color:'#3f7fe8', kind:'teen',  axis:'z', lane:16,    a:165, b:205, sp:1.5, ph:0.55, line:['아 왜요!!','엄마한테 이를 거야','덤벼요 덤벼!'] },
+    { id:'sn5', name:'백발 지팡이', color:'#8d6e9c', kind:'grandma',axis:'x', lane:202.6, a:31, b:90, sp:0.7, ph:0.15, line:['아이고 이놈아!','요즘 것들은…','지팡이 맛 좀 볼래?'] },
+    { id:'sn6', name:'🐕 흰 멍멍이', kind:'dog', follow:'sn2', off:-0.9, side:0.55, line:['왈왈!! 🐕','으르르르…','멍멍멍!!'] },
+    { id:'sn7', name:'🐕 갈색 멍멍이', kind:'dog', follow:'sn1', off:-0.9, side:-0.55, line:['컹컹!!','으르렁…','왈!'] },
+    { id:'sn8', name:'🐶 크림색 멍멍이', kind:'dog', follow:'sn5', off:-0.8, side:0.5, line:['깽깽!','앙앙!!','으르르…'] },
     // 🏮 하나모트 안 (zone 'bar')
     { id:'sb0', name:'사장님', color:'#2b2b2b', kind:'host', zone:'bar', stand:[BAR.door-1.4, BAR.z1-1.1, Math.PI/2], line:['손님 이러시면 안 돼요!','나가세요!!','경찰 부릅니다!'] },
     { id:'sb1', name:'알바생', color:'#1d2a5a', kind:'staff', zone:'bar', axis:'x', lane:-407.35, a:1.2, b:12.8, sp:0.9, ph:0.1, line:['아 진짜 왜 이러세요!','사장님!!!','시급 만원에 이건 아니지'] },
