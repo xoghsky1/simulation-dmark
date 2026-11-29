@@ -54,6 +54,12 @@ button:active{transform:scale(.96)}
 #aMenu{right:156px;bottom:0;width:48px!important;height:48px!important}#aMenu span{font-size:20px!important}
 #actions.open #aMenu{background:rgba(150,95,20,.9);border-color:#ffcf5a}
 body.touch #pad{transform:scale(.92);transform-origin:100% 100%;margin:-12px 0 0 -16px}
+#wanted{left:50%;top:calc(50px + env(safe-area-inset-top));transform:translateX(-50%);display:none;font-size:24px;font-weight:900;letter-spacing:1px;text-shadow:0 2px 6px #000;white-space:nowrap;text-align:center}
+#wanted i{font-style:normal;color:#ffd54a}#wanted u{text-decoration:none;color:rgba(255,255,255,.22)}#wanted b{margin-right:4px;animation:wbl .6s steps(2) infinite}#wanted small{display:block;font-size:11px;color:#cfe8ff;letter-spacing:0}
+#wanted.hide i{animation:wbl 1s steps(2) infinite}@keyframes wbl{50%{opacity:.35}}
+#aPunch.armed{background:rgba(120,70,20,.88)!important;border-color:#ffcf5a!important}
+#aWpn{right:150px;bottom:58px;width:48px!important;height:48px!important}#aWpn span{font-size:18px!important}
+#aPick{background:rgba(120,85,10,.9)!important;border-color:#ffd54a!important}
 #joy{left:calc(16px + env(safe-area-inset-left));bottom:calc(70px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;pointer-events:auto;touch-action:none;display:none}
 #joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.4)}
 body.touch #joy{display:block}
@@ -150,8 +156,7 @@ body.touch #chatlog{bottom:calc(210px + env(safe-area-inset-bottom));width:min(5
 <div id="top" class="hud">
   <div id="info" class="panel">
     <b id="where">🍶 디마크 당산 · 거실</b><br>
-    <span class="sub" id="count">연결 중…</span><br>
-    <span class="sub" id="total"></span>
+    <span class="sub" id="count">연결 중…</span>
     <div id="who"></div>
   </div>
   <div id="topbtns">
@@ -172,10 +177,11 @@ body.touch #chatlog{bottom:calc(210px + env(safe-area-inset-bottom));width:min(5
   폰: 왼쪽 조이스틱 이동 · 화면 드래그 시점 · 두 손가락 줌<br>
   <button id="autoCamBtn" style="margin:4px 0;pointer-events:auto">🎥 자동 시점: 켜짐</button><br>
   바닥을 톡 누르면 거기로 걸어가요. 방석이나 소파를 누르면 가서 앉아요.<br>
-  단축키: 1 원샷 · 2 짠 · 4 줴줴이야 · Space 점프 · F 펀치 · G 발차기 · T 병날리기 · E 앉기 · L 침대 눕기 · Q 냥이 쓰다듬기 · R 츄르 · P 똥싸기(변기 근처) · B 방명록 · C 컨디션(숙취 해소) · 방향키 두 번 연타 달리기<br>HP가 0이 되면 5초 뒤 현관에서 부활 · 5초간 안 싸우면 HP 자동 회복
+  단축키: 1 원샷 · 2 짠 · 4 줴줴이야 · Space 점프 · F 펀치 · G 발차기 · T 병날리기 · E 앉기 · L 침대 눕기 · Q 냥이 쓰다듬기 · R 츄르 · P 똥싸기(변기 근처) · B 방명록 · C 컨디션(숙취 해소) · V 무기 줍기 · Z 무기 바꾸기 · 방향키 두 번 연타 달리기<br>HP가 0이 되면 5초 뒤 현관에서 부활 · 5초간 안 싸우면 HP 자동 회복
 </div>
 <div id="net" class="hud panel">서버에 다시 연결하는 중…</div>
 <div id="chatlog" class="hud"></div>
+<div id="wanted" class="hud"></div>
 <div id="joy" class="hud panel"><i></i></div>
 <div id="actions" class="hud">
   <div id="ctxRow">
@@ -185,6 +191,7 @@ body.touch #chatlog{bottom:calc(210px + env(safe-area-inset-bottom));width:min(5
   <button id="aChur" class="pill" style="display:none" data-key="R" title="단축키 R"><span>🍥</span><b id="aChurT">츄르 주기</b></button>
   <button id="aLie" class="pill" style="display:none" data-key="L" title="단축키 L"><span>🛏️</span><b id="aLieT">눕기</b></button>
   <button id="aPoop" class="pill" style="display:none" data-key="P" title="단축키 P"><span>💩</span>똥싸기</button>
+  <button id="aPick" class="pill" style="display:none" data-key="V" title="단축키 V"><span>🏏</span>줍기</button>
   <button id="aSit" class="pill" style="display:none" data-key="E" title="단축키 E"><span>🪑</span>앉기</button>
   </div>
   <div id="drinkRow">
@@ -194,6 +201,7 @@ body.touch #chatlog{bottom:calc(210px + env(safe-area-inset-bottom));width:min(5
   <button id="aCond" class="pill" data-key="C" title="단축키 C"><span>🧃</span>컨디션</button>
   </div>
   <div id="pad">
+  <button id="aWpn" class="pb" style="display:none" data-key="Z" title="무기 바꾸기 (Z)"><span>🔄</span><small>무기</small></button>
   <button id="aMenu" class="pb" title="술·말 메뉴"><span>🍶</span><small>술·말</small></button>
   <button id="aThrow" class="pb" data-key="T" title="단축키 T"><span>🍾</span><b id="aThrowN">0병</b><i id="aThrowBar"><i></i></i></button>
   <button id="aJump" class="pb" data-key="SP" title="단축키 Space"><span>⬆️</span><small>점프</small></button>
@@ -228,6 +236,7 @@ body.touch #chatlog{bottom:calc(210px + env(safe-area-inset-bottom));width:min(5
 <script>
 // 주요 업데이트 (최신이 위). 배포할 때마다 맨 위에 한 줄 추가 + 버전 올리기
 window.CHANGELOG = [
+  ['1.41','11/29 21:40','🚨 경찰 수배 (★ 별, 경찰·순찰차·테이저건, 숨으면 해제) · 🏏 무기 5종 줍기 · 🚪 창주 외출 + 밖에서 한마바키로 행인 폭행'],
   ['1.40','11/29 21:10','📱 버튼 정리 (전투 패드 + 상황별 버튼 + 🍶 술·말 메뉴), 이동 중 버튼 동시 터치, 가로모드 최적화'],
   ['1.39','11/29 20:40','🚗 차에 치이면 바로 KO 대신 HP 50 깎임 (두 번 치이면 KO)'],
   ['1.38','11/29 20:30','🏮 다이소 옆 이자카야 하나모트 (몇 분이세요? → 우리 자리 안내, 옆 테이블 여자 2·4명/커플/회식 손님, 알바생) · 🛗 엘리베이터 탑승 연출 · 💬 캐릭터 근처에서 말걸기 (X), 시비 걸면 덤빔'],
@@ -282,7 +291,7 @@ window.CHANGELOG = [
 </script>
 <script>
 // 옛 버전이 캐시에 남아 친구끼리 안 보이는 일 방지: 새 버전이 올라오면 자동 새로고침
-window.APP_VER='v20261129e';
+window.APP_VER='v20261129f';
 setInterval(function(){
   fetch(location.pathname+'?ver='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
     var m=t.match(/APP_VER='([^']+)'/); if(m&&m[1]!==window.APP_VER) location.reload();
@@ -1034,7 +1043,7 @@ class Avatar {
   }
   updateTag(){
     if (this.tag){ this.g.remove(this.tag); this.tag.material.map.dispose(); this.tag.material.dispose(); }
-    const label = this.name + (this.drinks ? `  🥃${this.drinks}` : '');
+    const label = this.name + (this.drinks ? `  🥃${this.drinks}` : '') + (this.wanted ? ` 🚨${'★'.repeat(this.wanted)}` : '');
     const ttl = this.id==='npc' ? '' : titlesFor(this.name, this); this.ttl = ttl; const TH = ttl ? 38 : 0;
     const c=document.createElement('canvas'), g=c.getContext('2d'); const font='bold 30px "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif'; const tfont='bold 24px "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
     g.font=font; let w=Math.ceil(Math.max(150, g.measureText(label).width+30)); if (ttl){ g.font=tfont; w=Math.max(w, Math.ceil(g.measureText(ttl).width+30)); } c.width=w; c.height=66+TH;
@@ -1088,9 +1097,9 @@ class Avatar {
     this.cheekMat.opacity = Math.min(0.8, this.drinks/8);
     // 공격 / 피격 / 쓰러짐
     this.atk = Math.max(0, this.atk - dt); const ap = this.atk>0 ? Math.sin((1-this.atk/this.atkDur)*Math.PI) : 0;
-    const pun = this.atkType==='punch' ? ap : 0, kik = this.atkType==='kick' ? ap : 0;
-    if (pun>0){ this.arm.rotation.x = -0.3 - pun*1.4; this.arm.rotation.z = pun*0.25; } else this.arm.rotation.z = 0;
-    this.hand.scale.setScalar(1 + pun*1.2);
+    const pun = (this.atkType && this.atkType!=='kick') ? ap : 0, kik = this.atkType==='kick' ? ap : 0;
+    if (pun>0){ this.arm.rotation.x = -0.3 - pun*(this.wpn?2.1:1.4); this.arm.rotation.z = pun*(this.wpn?0.55:0.25); } else this.arm.rotation.z = 0;
+    this.hand.scale.setScalar(1 + (this.atkType==='punch'?pun:0)*1.2);
     this.body.rotation.y = -pun*0.55 + kik*0.3;
     this.body.position.z = pun*0.32 + kik*0.12;
     this.leg.visible = kik>0.02; this.leg.rotation.x = -kik*1.75; this.leg.scale.set(1+kik*0.4, 1+kik*0.5, 1+kik*0.4);
@@ -1211,10 +1220,10 @@ let channel = null, online = false;
 let lastSend = 0, lastTrack = 0, trackTimer = null, wasMoving = false;
 function sendInterval(){ const n = others.size + 1; return clamp(n*n*0.3/60, 0.15, 2.0) * 1000; }
 function send(event, payload){ if (!channel || !online) return; channel.send({ type:'broadcast', event, payload: { ...payload, id: myId } }).catch(()=>{}); }
-function myState(){ return { name: me.name, color: me.color, x: +me.x.toFixed(2), z: +me.z.toFixed(2), ry: +me.ry.toFixed(2), sit: me.sit, drinks: me.drinks, fill: me.fill, hp: me.hp, fz: faintUntil?1:0, bf: me.buffUntil||0 }; }
+function myState(){ return { name: me.name, color: me.color, x: +me.x.toFixed(2), z: +me.z.toFixed(2), ry: +me.ry.toFixed(2), sit: me.sit, drinks: me.drinks, fill: me.fill, hp: me.hp, fz: faintUntil?1:0, bf: me.buffUntil||0, wp: WPN.cur||'' }; }
 function sendMove(force=false){
   const now=performance.now(); if (!force && now-lastSend < sendInterval()) return; lastSend=now;
-  const p = { x:+me.x.toFixed(2), z:+me.z.toFixed(2), ry:+me.ry.toFixed(2), vx:+(me.vx||0).toFixed(2), vz:+(me.vz||0).toFixed(2), sit:me.sit, hp:me.hp, fz: faintUntil?1:0, bf: me.buffUntil||0 };
+  const p = { x:+me.x.toFixed(2), z:+me.z.toFixed(2), ry:+me.ry.toFixed(2), vx:+(me.vx||0).toFixed(2), vz:+(me.vz||0).toFixed(2), sit:me.sit, hp:me.hp, fz: faintUntil?1:0, bf: me.buffUntil||0, wp: WPN.cur||'' };
   if (target){ p.tx=+target.x.toFixed(2); p.tz=+target.z.toFixed(2); p.ts=target.seat; }
   send('mv', p); scheduleTrack();
 }
@@ -1254,6 +1263,7 @@ function connect(){
   channel.on('broadcast', { event:'mv' }, ({payload:p})=>{
     if (!p || p.id===myId || typeof p.id!=='string') return; const o=getOther(p.id); o.lastSeen=performance.now();
     const [x,z]=wclamp(num(p.x),num(p.z)); if (Math.hypot(o.av.x-x,o.av.z-z)>8 && !(o.av.fallT>0)){ o.av.x=x; o.av.z=z; } // 거리↔집 순간이동
+    if (typeof p.wp==='string' && (o.av.wpnK||'')!==p.wp) o.av.setWeapon(p.wp);
     if (typeof p.hp==='number'){ o.av.setHp(p.hp); o.av.dead = o.av.hp<=0 || p.fz===1; }
     if (num(p.bf)>(o.av.buffUntil||0)) o.av.setBuff(Math.min(num(p.bf), Date.now()+61000));
     if (p.tx!=null){ const [tx,tz]=wclamp(num(p.tx),num(p.tz)); o.target={ x:tx, z:tz, seat: Number.isInteger(p.ts)&&seats[p.ts]?p.ts:-1 }; o.net=null; o.av.sit=-1;
@@ -1273,8 +1283,10 @@ function connect(){
     const t = p.w==='npc' ? { av:NPC.av } : p.w==='cat' ? { id:'cat' } : SNPC.get(String(p.w)) ? { av:SNPC.get(String(p.w)).av, n:SNPC.get(String(p.w)) } : null; if (!t) return; setTimeout(()=>talkSay(t, op[2][p.r]), 450); if (t.n) SNPC.hold(t.n, o.av); });
   channel.on('broadcast', { event:'snatk' }, ({payload:p})=>{ if (!p || p.id===myId) return; const o=others.get(p.id), n=SNPC.get(String(p.s)); if (!o || !n || !ATTACKS[p.type] || n.av.dead) return; SNPC.showAtk(n, p.type); applyHit(o.av, p.type, n.av); });
   channel.on('broadcast', { event:'npcatk' }, ({payload:p})=>{ if (!p || p.id===myId) return; const o=others.get(p.id); if (!o || !ATTACKS[p.type]) return; NPC.showAtk(p.type); applyHit(o.av, p.type, NPC.av); });
+  channel.on('broadcast', { event:'wpn' }, ({payload:p})=>{ if (!p || p.id===myId) return; const o=others.get(p.id); if (o) o.av.setWeapon(String(p.w||'')); });
+  channel.on('broadcast', { event:'cops' }, ({payload:p})=>{ if (!p || p.id===myId || typeof p.id!=='string') return; POLICE.ghost(p.id, p); });
   channel.on('broadcast', { event:'atk' }, ({payload:p})=>{ if (!p || p.id===myId) return; const o=others.get(p.id); const A=ATTACKS[p.type]; if (!o || !A || o.av.dead) return;
-    o.av.atk=A.dur; o.av.atkDur=A.dur; o.av.atkType=p.type; o.av.ry=num(p.ry,o.av.ry); if (near(o.av)) swoosh();
+    o.av.atk=A.dur; o.av.atkDur=A.dur; o.av.atkType=p.type; o.av.ry=num(p.ry,o.av.ry); if (near(o.av)) swoosh(); if (p.type==='water') sprayWater(o.av);
     const hits = Array.isArray(p.hits) ? p.hits.slice(0,20).filter(h=>typeof h==='string' && h!==p.id) : [];
     for (const h of hits){ if (h===myId) applyHit(me, p.type, o.av); else if (h==='npc') applyHit(NPC.av, p.type, o.av); else if (SNPC.get(h)) applyHit(SNPC.get(h).av, p.type, o.av); else { const v=others.get(h); if (v) applyHit(v.av, p.type, o.av); } } });
   channel.subscribe(async (status)=>{
@@ -1348,6 +1360,12 @@ const NPC = (()=>{
     { p:[5.0,2.9], wait:5, say:'줴줴이야' },                      // 거실 테이블 옆
   ].map(o=>({ ...o, p:[o.p[0]*S, o.p[1]*S] }));
   const SPEED=0.9; let route=null, total=0;
+  // 🚪 외출: 10분마다 4분 동안 당산역 앞 거리 산책 (시계 기준이라 모두 같은 시각). 첫 1분은 한마바키 시간과 겹침
+  const OUT_EVERY=600000, OUT_LEN=240000, OUT_SAY=['편의점 갈까…','당산역 사람 많네','줴줴이야~','다이소 뭐 살 거 있었는데','KFC 땡긴다','바람 좋다 🍃'];
+  const SROUTE=[[0,201.3],[0,203.8],[-48,203.8],[-48,228.4],[80,228.4],[80,203.8],[0,203.8],[0,201.3]]; const sSeg=[]; let sLen=0;
+  for (let i=0;i<SROUTE.length-1;i++){ const a=SROUTE[i], b=SROUTE[i+1], d=Math.hypot(b[0]-a[0],b[1]-a[1]); sSeg.push([a,b,sLen,d]); sLen+=d; }
+  function outPos(){ const u=Date.now()%OUT_EVERY; if (u>=OUT_LEN) return null; const dist=u/OUT_LEN*sLen; for (const [a,b,s0,d] of sSeg){ if (dist<=s0+d){ const k=(dist-s0)/d; return [a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k, Math.atan2(b[0]-a[0], b[1]-a[1])]; } } return null; }
+  let wasOut=null, outSayKey=-1;
   function build(){ grid(); route=[]; let t=0;
     stops.forEach((st,i)=>{ const nx=stops[(i+1)%stops.length]; const ps=path(st.p, nx.p);
       route.push({ kind:'wait', t0:t, t1:t+st.wait, x:ps[0][0], z:ps[0][1], say:st.say, idx:i }); t+=st.wait;
@@ -1380,7 +1398,10 @@ const NPC = (()=>{
     if (inWin && rageDone!==slot && !av.dead){ rageSlot=slot; setRage(true); }
     else if (rage && (!inWin || rageDone===slot)){ const quiet=rageDone!==slot; setRage(false); if (quiet){ av.say('하… 진정됐다'); sys('😮‍💨 한마바키 모드 끝. 아무도 못 쓰러뜨렸어요'); } }
     if (rage && !angry || rage && angry && performance.now()>rageNext){ rageNext=performance.now()+2000; const tg=nearestPlayer(); if (tg) angry={ id:tg.id, until:performance.now()+5000 }; } }
-  function nearestPlayer(){ let best=null, bd=14; const all=[]; if (me) all.push(me); others.forEach(o=>all.push(o.av)); for (const p of all){ if (p.dead || p.fz) continue; const d=Math.hypot(p.x-cx, p.z-cz); if (d<bd){ bd=d; best=p; } } return best; }
+  function nearestPlayer(){ const zc=zoneOf(cz), outside=zc==='street'; let best=null, bd=outside?26:14; const all=[]; if (me) all.push(me); others.forEach(o=>all.push(o.av));
+    for (const p of all){ if (p.dead || p.fz || zoneOf(p.z)!==zc) continue; const d=Math.hypot(p.x-cx, p.z-cz); if (d<bd){ bd=d; best=p; } }
+    if (outside) for (const n of SNPC.list){ if (n.av.dead || (n.d.zone||'street')!=='street') continue; const d=Math.hypot(n.cx-cx, n.cz-cz)*0.8; if (d<bd){ bd=d; best=n.av; } } // 밖에선 행인을 더 좋아함
+    return best; }
   function showAtk(type){ const A=ATTACKS[type]; av.atk=A.dur; av.atkDur=A.dur; av.atkType=type; if (near(av)) swoosh(); }
   function hit(attacker, w){
     const nowP=performance.now();
@@ -1394,14 +1415,14 @@ const NPC = (()=>{
       angry={ id: attacker.id, until: nowP+15000 }; av.setName(rage?'💪 한마바키 창주':'😡 창주');
       if (!was){ av.say(RAGE[Math.floor(Math.random()*RAGE.length)]); av.pop('💢','#ff3b30',true,1.9); }
       av.ry=Math.atan2(attacker.x-av.x, attacker.z-av.z); } }
-  function angryTarget(){ if (!angry) return null; if (angry.id===myId) return me; const o=others.get(angry.id); return o ? o.av : null; }
+  function angryTarget(){ if (!angry) return null; if (angry.id===myId) return me; const n=SNPC.get(angry.id); if (n) return n.av; const o=others.get(angry.id); return o ? o.av : null; }
   function updateAngry(dt){
     const tg=angryTarget(); const nowP=performance.now();
     if (rage && (!tg || tg.dead || nowP>angry.until)){ angry=null; chase=null; const n=nearestPlayer(); if (n){ angry={ id:n.id, until:nowP+5000 }; rageNext=nowP+2000; } else { av.moving=false; av.x=cx; av.z=cz; return true; } return true; }
-    if (!tg || tg.dead || nowP>angry.until || Math.hypot(tg.x-cx, tg.z-cz)>20){ const line = tg && tg.dead ? '까불고 있어 🤨' : '흥, 봐준다'; calm(line); return false; }
+    if (!tg || tg.dead || nowP>angry.until || Math.hypot(tg.x-cx, tg.z-cz)>(rage?30:20) || zoneOf(tg.z)!==zoneOf(cz)){ const line = tg && tg.dead ? '까불고 있어 🤨' : '흥, 봐준다'; calm(line); return false; }
     const d=Math.hypot(tg.x-cx, tg.z-cz);
     if (d>(rage?1.1:0.95)){
-      chaseT-=dt; if (chaseT<=0 || !chase){ chaseT=0.6; chase=path([cx,cz],[tg.x,tg.z]); if (chase.length>1) chase.shift(); }
+      chaseT-=dt; if (chaseT<=0 || !chase){ chaseT=0.6; chase = zoneOf(cz)==='house' ? path([cx,cz],[tg.x,tg.z]) : [[cx,cz],[tg.x,tg.z]]; if (chase.length>1) chase.shift(); }
       let wp=chase[0]||[tg.x,tg.z]; if (Math.hypot(wp[0]-cx, wp[1]-cz)<0.15 && chase.length>1){ chase.shift(); wp=chase[0]; }
       if (chase.length<=1) wp=[tg.x,tg.z];
       const dx=wp[0]-cx, dz=wp[1]-cz, l=Math.hypot(dx,dz)||1, sp=(rage?3.3:2.5)*dt; [cx,cz]=collide(cx+dx/l*Math.min(sp,l), cz+dz/l*Math.min(sp,l));
@@ -1409,7 +1430,7 @@ const NPC = (()=>{
     } else {
       av.moving=false; av.ry=Math.atan2(tg.x-cx, tg.z-cz);
       if (nowP>npcAtkReady){ const type=Math.random()<0.6?'punch':'kick'; npcAtkReady=nowP+(rage?800:1150); showAtk(type);
-        if (tg===me && !me.dead){ applyHit(me, type, av); send('npcatk',{type}); } }
+        if (tg===me && !me.dead){ applyHit(me, type, av); send('npcatk',{type}); } else if (tg.snpc && !tg.dead){ applyHit(tg, type, av); } }
     }
     cx+=av.kvx*dt; cz+=av.kvz*dt; [cx,cz]=collide(cx,cz);
     av.x=cx; av.z=cz; return true;
@@ -1421,14 +1442,17 @@ const NPC = (()=>{
     if (av.hp<100 && !angry && !rage && performance.now()-lastHurt>3000){ regen+=dt*4; if (regen>=1){ av.setHp(av.hp+1); regen-=1; if (av.hp>=100) koStart=0; } } // 천천히 회복
     ox+=av.kvx*dt; oz+=av.kvz*dt; const back=Math.exp(-1.2*dt); ox*=back; oz*=back;
     const now=(Date.now()/1000) % total; if (!route[seg] || now<route[seg].t0 || now>=route[seg].t1){ seg=route.findIndex(r=>now>=r.t0&&now<r.t1); if (seg<0) seg=0; }
-    const r=route[seg];
+    const r=route[seg]; const op=outPos(), out=!!op;
+    if (out!==wasOut){ if (wasOut!==null){ sys(out?'🚪 창주가 외출했어요! (당산역 13번 출구 앞)':'🏠 창주가 집에 돌아왔어요'); if (!out && angry) calm(); } wasOut=out; ox=oz=0; if (!angry && op){ cx=op[0]; cz=op[1]; } }
     if (angry){ if (updateAngry(dt)){ wasAngry=true; av.tick(dt,t); return; } }
-    if (r.kind==='walk' && performance.now()-lastHurt>900){ const k=(now-r.t0)/(r.t1-r.t0); av.x=r.a[0]+(r.b[0]-r.a[0])*k; av.z=r.a[1]+(r.b[1]-r.a[1])*k; av.ry=Math.atan2(r.b[0]-r.a[0], r.b[1]-r.a[1]); av.moving=true; }
+    if (out){ av.x=op[0]; av.z=op[1]; if (performance.now()-lastHurt>900){ av.ry=op[2]; av.moving=true; } else av.moving=false;
+      const sk=Math.floor(Date.now()/22000); if (sk!==outSayKey && !rage){ outSayKey=sk; if (Math.random()<0.7) av.say(OUT_SAY[sk%OUT_SAY.length]); } }
+    else if (r.kind==='walk' && performance.now()-lastHurt>900){ const k=(now-r.t0)/(r.t1-r.t0); av.x=r.a[0]+(r.b[0]-r.a[0])*k; av.z=r.a[1]+(r.b[1]-r.a[1])*k; av.ry=Math.atan2(r.b[0]-r.a[0], r.b[1]-r.a[1]); av.moving=true; }
     else if (r.kind==='walk'){ const k=(now-r.t0)/(r.t1-r.t0); av.x=r.a[0]+(r.b[0]-r.a[0])*k; av.z=r.a[1]+(r.b[1]-r.a[1])*k; av.moving=false; }
     else { av.x=r.x; av.z=r.z; av.moving=false;
       if (me){ const d=Math.hypot(me.x-av.x, me.z-av.z); if (d<3) av.ry=Math.atan2(me.x-av.x, me.z-av.z); }
       const key=Math.floor((Date.now()/1000)/total)*100+r.idx; if (key!==lastSay && now-r.t0<1.5 && performance.now()-lastHurt>4000){ lastSay=key; if (r.say) av.say(r.say); } }
-    if (wasAngry){ ox=cx-av.x; oz=cz-av.z; wasAngry=false; }
+    if (wasAngry){ ox=cx-av.x; oz=cz-av.z; if (zoneOf(cz)!==zoneOf(av.z) || Math.hypot(ox,oz)>25){ ox=oz=0; } wasAngry=false; }
     if (Math.abs(ox)+Math.abs(oz)>0.01){ [av.x,av.z]=collide(av.x+ox, av.z+oz); }
     cx=av.x; cz=av.z;
     av.tick(dt, t);
@@ -1505,7 +1529,7 @@ const SNPC = (()=>{
     const L=d.b-d.a, u=((now*d.sp)/(2*L) + d.ph)%1*2*L; const fwd=u<L; const p = fwd ? d.a+u : d.b-(u-L); const dir = fwd?1:-1;
     return d.axis==='x' ? [p, d.lane, dir] : [d.lane, p, dir]; }
   function init(){ const now=Date.now()/1000; for (const n of list){ const [x,z]=routePos(n,now); n.cx=x; n.cz=z; n.av.x=x; n.av.z=z; } }
-  function findAv(id){ if (id===myId) return me; const o=others.get(id); return o ? o.av : null; }
+  function findAv(id){ if (id===myId) return me; if (id==='npc') return NPC.av; const o=others.get(id); return o ? o.av : null; }
   function hit(av, attacker, type){ const n=list.find(q=>q.av===av); if (!n) return; const nowP=performance.now(); n.lastHurt=nowP;
     if (av.hp<=0){ av.dead=true; n.mode='ko'; n.koUntil=nowP+9000; n.angry=null; killFeed(attacker&&attacker.name||'', type, n.d.name); av.pop('KO! 💀','#ff3b30',true,1.6); sys(`💀 ${n.d.name} KO!${attacker&&attacker.name?' ('+attacker.name+' 승)':''}`);
       // 주인이 맞아 쓰러지면 강아지가 대신 덤빔 / 강아지가 맞으면 주인이 덤빔
@@ -1522,7 +1546,7 @@ const SNPC = (()=>{
         if (!tg || tg.dead || nowP>n.angry.until || zoneOf(tg.z)!==home || Math.hypot(tg.x-n.cx,tg.z-n.cz)>30){ n.angry=null; n.mode='return'; if (tg && tg.dead) av.say(d.kind==='dog'?'흥 🐾':'다신 까불지 마!'); }
         else { const dd=Math.hypot(tg.x-n.cx, tg.z-n.cz), reach=d.kind==='dog'?0.75:0.95;
           if (dd>reach) moveTo(n, tg.x, tg.z, SPD[d.kind]*(av.run?1:1), dt); else { av.moving=false; av.ry=Math.atan2(tg.x-n.cx, tg.z-n.cz);
-            if (nowP>n.nextAtk){ n.nextAtk=nowP+CD[d.kind]*1000; const type=ATK[d.kind]; showAtk(n,type); if (tg===me){ applyHit(me, type, av); send('snatk',{ s:d.id, type }); } } } } }
+            if (nowP>n.nextAtk){ n.nextAtk=nowP+CD[d.kind]*1000; const type=ATK[d.kind]; showAtk(n,type); if (tg===me){ applyHit(me, type, av); send('snatk',{ s:d.id, type }); } else if (tg===NPC.av){ applyHit(NPC.av, type, av); } } } } }
       else if (n.mode==='talk'){ av.moving=false; const w=n.talkWho; if (w) av.ry=Math.atan2(w.x-n.cx, w.z-n.cz); if (nowP>n.talkUntil) n.mode='return'; }
       else if (n.mode==='return'){ const [rx,rz]=routePos(n,now); if (moveTo(n, rx, rz, 2.2, dt)<0.3) n.mode='route'; }
       else if (d.seatI!=null){ const st=seats[d.seatI]; n.cx=st.x; n.cz=st.z; av.sit=d.seatI; av.ry=st.ry; av.moving=false; }
@@ -1537,6 +1561,135 @@ const SNPC = (()=>{
   function provoke(n, who){ if (n.av.dead || !who) return; n.angry={ id:who.id, until:performance.now()+12000 }; n.mode='angry'; n.av.pop('💢','#ff3b30',true,1.6); for (const q of list){ if ((q.d.follow===n.d.id || n.d.follow===q.d.id) && !q.av.dead){ q.angry={ id:who.id, until:performance.now()+12000 }; q.mode='angry'; } } }
   const api={ hold, provoke, list, get:(id)=>byId.get(id), pairs:()=>list.map(n=>[n.d.id,{av:n.av}]), hit, showAtk, update }; window.__sn=api; return api;
 })();
+
+/* ---------------- 🏏 무기: 바닥에 떨어진 걸 주워서 들고 싸움 ---------------- */
+const WEAPONS = { bat:{ name:'야구방망이', icon:'🏏' }, pan:{ name:'프라이팬', icon:'🍳' }, umb:{ name:'우산', icon:'☂️' }, chair:{ name:'접이식 의자', icon:'🪑', uses:6 }, water:{ name:'물총', icon:'🔫', uses:40 }, baton:{ name:'경찰봉', icon:'👮' } };
+function weaponMesh(k){ const g=new THREE.Group(); const M=(geo,c,x=0,y=0,z=0)=>{ const m=new THREE.Mesh(geo, mat(c)); m.position.set(x,y,z); g.add(m); return m; };
+  if (k==='bat'){ M(new THREE.CylinderGeometry(0.042,0.02,0.78,10),'#c99a5b',0,0.33,0); M(new THREE.CylinderGeometry(0.026,0.026,0.05,8),'#222',0,-0.04,0); }
+  else if (k==='pan'){ M(new THREE.CylinderGeometry(0.016,0.016,0.3,8),'#3a2a1e',0,0.12,0); const d=M(new THREE.CylinderGeometry(0.17,0.15,0.035,20),'#2b2b2e',0,0.43,0); d.rotation.x=Math.PI/2; }
+  else if (k==='umb'){ M(new THREE.CylinderGeometry(0.012,0.012,0.85,6),'#444',0,0.36,0); M(new THREE.ConeGeometry(0.075,0.55,10),'#e04a6a',0,0.5,0); const h=M(new THREE.TorusGeometry(0.05,0.012,6,12,Math.PI),'#5a3a22',0.05,-0.06,0); h.rotation.z=Math.PI; }
+  else if (k==='chair'){ const c='#b8bcc4'; M(new THREE.BoxGeometry(0.42,0.03,0.4),c,0,0.32,0.18); M(new THREE.BoxGeometry(0.42,0.36,0.03),c,0,0.5,0); for (const sx of [-0.19,0.19]){ M(new THREE.BoxGeometry(0.025,0.7,0.025),'#7d828a',sx,0.2,0.02); } }
+  else if (k==='water'){ M(new THREE.BoxGeometry(0.07,0.24,0.09),'#35d06b',0,0.1,0); M(new THREE.CylinderGeometry(0.06,0.06,0.12,12),'#ff9a2e',0,0.12,-0.08); M(new THREE.CylinderGeometry(0.015,0.015,0.1,6),'#ffd54a',0,0.26,0); M(new THREE.BoxGeometry(0.05,0.05,0.12),'#1fa04f',0,0.0,0.05); }
+  else if (k==='baton'){ M(new THREE.CylinderGeometry(0.022,0.022,0.55,8),'#111',0,0.22,0); M(new THREE.CylinderGeometry(0.012,0.012,0.1,6),'#333',0.05,0.04,0).rotation.z=Math.PI/2; }
+  return g; }
+Avatar.prototype.setWeapon=function(k){ k=WEAPONS[k]?k:''; if ((this.wpnK||'')===k) return; this.wpnK=k; if (this.wpn) this.arm.remove(this.wpn); this.wpn=null;
+  if (k){ const g=weaponMesh(k); g.position.set(0,-0.36,0.04); g.rotation.x=Math.PI/2; this.arm.add(g); this.wpn=g; } };
+function ting(){ const a=audio(); if(!a) return; const t=a.currentTime; for (const f of [1480,2230,3120]){ const o=a.createOscillator(), g=a.createGain(); o.type='sine'; o.frequency.value=f; g.gain.setValueAtTime(0.18,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.7); o.connect(g).connect(a.destination); o.start(t); o.stop(t+0.72); } }
+const drops=[]; const dropGeo=new THREE.SphereGeometry(0.035,6,5), dropMat=new THREE.MeshBasicMaterial({ color:'#7fd4ff', transparent:true, opacity:0.85 });
+function sprayWater(av){ const fx=Math.sin(av.ry), fz=Math.cos(av.ry); for (let i=0;i<9;i++){ const m=new THREE.Mesh(dropGeo, dropMat); m.position.set(av.x+fx*0.35, 1.05, av.z+fz*0.35); scene.add(m); drops.push({ m, vx:fx*(13+Math.random()*3)+(Math.random()-.5)*0.8, vy:0.6+Math.random()*0.8, vz:fz*(13+Math.random()*3)+(Math.random()-.5)*0.8, t:-i*0.025 }); } }
+function updateDrops(dt){ for (let i=drops.length-1;i>=0;i--){ const d=drops[i]; d.t+=dt; if (d.t<0){ d.m.visible=false; continue; } d.m.visible=true; d.vy-=9.8*dt; d.m.position.x+=d.vx*dt; d.m.position.y+=d.vy*dt; d.m.position.z+=d.vz*dt; if (d.t>0.6 || d.m.position.y<0.03){ scene.remove(d.m); drops.splice(i,1); } } }
+const WPN = (()=>{
+  const S=SCALE; let inv=[], cur=''; const uses={};
+  const SPOTS=[ { k:'pan', x:4.6*S, z:1.35*S }, { k:'umb', x:4.2, z:202.4 }, { k:'bat', x:-37, z:229.6 }, { k:'chair', x:-24, z:229.6 }, { k:'water', x:35, z:202.2 } ];
+  const ringM=new THREE.MeshBasicMaterial({ color:'#ffd54a', transparent:true, opacity:0.55, side:THREE.DoubleSide, depthWrite:false });
+  for (const s of SPOTS){ const g=new THREE.Group(); const w=weaponMesh(s.k); w.rotation.z=Math.PI/2.6; w.scale.setScalar(1.35); w.position.y=0.55; g.add(w); s.w=w;
+    const r=new THREE.Mesh(new THREE.RingGeometry(0.32,0.42,28), ringM); r.rotation.x=-Math.PI/2; r.position.y=0.02; g.add(r); g.position.set(s.x,0,s.z); scene.add(g); s.g=g; s.back=0; }
+  function near(){ if (!me || me.dead) return null; let best=null, bd=1.6; for (const s of SPOTS){ if (s.back) continue; const d=Math.hypot(s.x-me.x, s.z-me.z); if (d<bd){ bd=d; best=s; } } return best; }
+  function equip(k){ cur=k; me.setWeapon(k); send('wpn',{ w:k }); paint(); }
+  function pick(){ const s=near(); if (!s) return; audio(); const W=WEAPONS[s.k]; if (!inv.includes(s.k)) inv.push(s.k); if (W.uses) uses[s.k]=W.uses; s.back=performance.now()+25000; s.g.visible=false;
+    equip(s.k); toast(`${W.icon} ${W.name} 획득! 👊 버튼으로 휘두르기`); me.pop(W.icon,'#ffd54a',true,1.5); }
+  function cycle(){ if (!inv.length) return; const order=['',...inv]; equip(order[(order.indexOf(cur)+1)%order.length]); const W=WEAPONS[cur]; toast(cur?`${W.icon} ${W.name}`:'👊 맨손'); }
+  function useOne(k){ if (!WEAPONS[k] || !WEAPONS[k].uses) return; uses[k]=(uses[k]||0)-1; if (uses[k]<=0){ inv=inv.filter(q=>q!==k); toast(k==='chair'?'🪑 의자가 부서졌어요!':'🔫 물이 다 떨어졌어요'); if (k==='chair') shatter(me.x, 0.8, me.z); equip(''); } else paint(); }
+  function dropAll(){ inv=[]; if (cur) equip(''); paint(); }
+  function paint(){ const b=$('aPunch'), W=WEAPONS[cur]; const html = cur ? `<span>${W.icon}</span><small>${W.name.length>4?W.name.slice(-3):W.name}${W.uses?' '+uses[cur]:''}</small>` : '<span>👊</span><small>펀치</small>';
+    if (b.innerHTML!==html) b.innerHTML=html; b.classList.toggle('armed', !!cur); const w=$('aWpn'); const sh=inv.length>0; if (w.style.display!==(sh?'':'none')) w.style.display=sh?'':'none'; }
+  function update(dt, t){ const nowP=performance.now();
+    for (const s of SPOTS){ if (s.back && nowP>s.back){ s.back=0; s.g.visible=true; } if (s.g.visible){ s.w.rotation.y=t*1.6; s.w.position.y=0.55+Math.sin(t*2.4)*0.07; } }
+    const s=near(), b=$('aPick'); if (b.style.display!==(s?'':'none')) b.style.display=s?'':'none'; if (s){ const W=WEAPONS[s.k], tx=`${W.name} 줍기`; if (b.dataset.k!==s.k){ b.dataset.k=s.k; b.innerHTML=`<span>${W.icon}</span>${tx}`; } }
+    updateDrops(dt); }
+  return { pick, cycle, useOne, dropAll, update, get cur(){ return cur; }, paint };
+})();
+
+/* ---------------- 🚨 경찰 수배: 거리·술집에서 사람을 패면 별이 오르고 경찰이 쫓아옴. 집에 숨거나 안 보이면 풀림 ---------------- */
+const POLICE = (()=>{
+  let heat=0, lastCrime=0, slowUntil=0, seq=0, nextSpawn=0, lastSend=0, shown='', car=null, sentEmpty=true, shoutT=0, siren=null;
+  const list=[], byId=new Map(), ghosts=new Map();
+  const stars=()=>Math.min(5, Math.ceil(heat-1e-6));
+  function dressCop(av){ const navy=mat('#16244a');
+    const cap=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.2,0.11,16), navy); cap.position.set(0,1.37,0); av.body.add(cap);
+    const band=new THREE.Mesh(new THREE.CylinderGeometry(0.205,0.205,0.035,16), mat('#f2f2f2')); band.position.set(0,1.335,0); av.body.add(band);
+    const vis=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.02,0.15), mat('#0b0b0b')); vis.position.set(0,1.32,0.22); av.body.add(vis);
+    const vest=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.36,0.33), mat('#c8f53a')); vest.position.set(0,0.74,0); av.body.add(vest);
+    for (const y of [0.66,0.8]){ const st=new THREE.Mesh(new THREE.BoxGeometry(0.41,0.035,0.34), mat('#e8e8e8')); st.position.set(0,y,0); av.body.add(st); }
+    const badge=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.08,0.02), mat('#ffcf3a')); badge.position.set(0.1,0.86,0.175); av.body.add(badge); }
+  function makeCop(id, x, z){ const av=new Avatar(id,'👮 경찰','#16244a'); av.cop=true; av.hp=100; av.x=x; av.z=z; dressCop(av); av.setWeapon('baton'); av.updateTag(); return av; }
+  function spawnCop(x,z){ const id='cop'+(seq++); const av=makeCop(id,x,z); const c={ id, av, cx:x, cz:z, nextAtk:0, nextTase:performance.now()+2500, koUntil:0, leave:0 }; list.push(c); byId.set(id,c);
+    av.say(['거기 서!! 🚨','경찰이다! 멈춰!','손 들어!'][seq%3]); return c; }
+  function removeCop(c){ scene.remove(c.av.g); const i=list.indexOf(c); if (i>=0) list.splice(i,1); byId.delete(c.id); }
+  function carMesh(){ const g=new THREE.Group(); const B=(w,h,d,c,x,y,z)=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), c.isMaterial?c:mat(c)); m.position.set(x,y,z); g.add(m); return m; };
+    B(4.5,0.75,1.85,'#f4f4f4',0,0.62,0); B(4.52,0.18,1.87,'#16308a',0,0.72,0); B(2.3,0.62,1.7,'#1a2230',-0.2,1.3,0);
+    const red=new THREE.MeshBasicMaterial({ color:'#ff2a2a' }), blue=new THREE.MeshBasicMaterial({ color:'#2a6bff' });
+    g.lr=B(0.25,0.14,0.55,red,-0.2,1.68,-0.3); g.lb=B(0.25,0.14,0.55,blue,-0.2,1.68,0.3);
+    for (const [x,z] of [[-1.4,-0.9],[1.4,-0.9],[-1.4,0.9],[1.4,0.9]]){ const w=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.36,0.25,14), mat('#111')); w.rotation.x=Math.PI/2; w.position.set(x,0.36,z); g.add(w); }
+    const sg=document.createElement('canvas'); sg.width=256; sg.height=64; const x=sg.getContext('2d'); x.fillStyle='#16308a'; x.font='bold 44px sans-serif'; x.textAlign='center'; x.fillText('POLICE 경찰',128,48);
+    for (const sz of [-1,1]){ const p=new THREE.Mesh(new THREE.PlaneGeometry(2,0.5), new THREE.MeshBasicMaterial({ map:new THREE.CanvasTexture(sg), transparent:true })); p.position.set(0,0.6,sz*0.93); if (sz<0) p.rotation.y=Math.PI; g.add(p); }
+    scene.add(g); return g; }
+  function crime(amount){ if (!me || me.dead) return; const z=zoneOf(me.z); if (z!=='street' && z!=='bar') return; const s0=stars(); heat=Math.min(5, heat+amount); lastCrime=performance.now(); const s1=stars();
+    if (s1>s0){ toast(`🚨 수배 ${'★'.repeat(s1)}`); if (s0===0){ sys(z==='bar'?'🚨 사장님이 경찰에 신고했어요! 밖에 나가면 경찰이 기다려요':'🚨 경찰에 신고됐어요! 도망치거나 집에 숨으면 수배가 풀려요'); } if (navigator.vibrate) try{ navigator.vibrate(60); }catch{} } }
+  function hit(av, attacker, type){ const c=list.find(q=>q.av===av); if (!c) return; if (attacker===me) crime(av.hp<=0?1.2:0.5);
+    if (av.hp<=0 && !c.koUntil){ av.dead=true; c.koUntil=performance.now()+6000; killFeed(attacker&&attacker.name||'', type, '👮 경찰'); av.pop('KO! 💀','#ff3b30',true,1.6); sys('👮 경찰 KO! 수배 레벨이 올라가요'); } }
+  function clear(){ heat=0; for (const c of [...list]) removeCop(c); if (car){ scene.remove(car); car=null; } }
+  function tase(c){ const a=new THREE.Vector3(c.av.x, 1.0, c.av.z), b=new THREE.Vector3(me.x, 1.0, me.z);
+    const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]), new THREE.LineBasicMaterial({ color:'#ffe14a' })); scene.add(ln); setTimeout(()=>scene.remove(ln), 260);
+    crack(); c.av.atk=0.3; c.av.atkDur=0.3; c.av.atkType='baton'; slowUntil=performance.now()+1500; applyHit(me,'taser',c.av); if (!me.dead){ me.pop('⚡ 지지직','#ffe14a',true,1.6); toast('⚡ 테이저건! 잠깐 느려져요'); } }
+  function spawnPoint(){ for (let i=0;i<14;i++){ const a=Math.random()*Math.PI*2, r=22+Math.random()*6; const [x,z]=streetClamp(me.x+Math.cos(a)*r, me.z+Math.sin(a)*r, 0.5); if (Math.hypot(x-me.x,z-me.z)>14) return [x,z]; } return streetClamp(me.x+24, me.z, 0.5); }
+  function sirenTick(t, dist){ const a=actx; if (!a) return; const vol = dist<45 ? 0.05*(1-dist/45) : 0;
+    if (vol>0 && !siren){ const o=a.createOscillator(), f=a.createBiquadFilter(), g=a.createGain(); o.type='square'; f.type='lowpass'; f.frequency.value=1800; g.gain.value=0; o.connect(f).connect(g).connect(a.destination); o.start(); siren={ o, g }; }
+    if (siren){ siren.o.frequency.setTargetAtTime((t%1)<0.5?720:960, a.currentTime, 0.02); siren.g.gain.setTargetAtTime(vol, a.currentTime, 0.1); if (vol===0){ const s=siren; siren=null; setTimeout(()=>{ try{ s.o.stop(); }catch{} }, 400); } } }
+  function render(hiding){ const s=stars(), key=s+(hiding?'h':''); if (me && me.wanted!==s){ me.wanted=s; me.updateTag(); } if (key===shown) return; shown=key; const el=$('wanted');
+    el.style.display=s?'block':'none'; el.innerHTML=s?`<b>🚨</b>${'<i>★</i>'.repeat(s)}${'<u>★</u>'.repeat(5-s)}${hiding?'<small>숨는 중…</small>':''}`:''; el.classList.toggle('hide', !!hiding); }
+  function update(dt, t){ if (!me) return; const nowP=performance.now(), z=zoneOf(me.z), st=stars();
+    let seen=false; for (const c of list){ if (!c.av.dead && !c.leave && Math.hypot(c.cx-me.x, c.cz-me.z)<16) seen=true; }
+    let rate=0; if (heat>0 && !me.dead){ if (z==='house'||z==='hall'||z==='elev') rate=1/3; else if (z==='bar') rate = nowP-lastCrime>10000 ? 1/12 : 0; else if (!seen && nowP-lastCrime>8000) rate=1/7; }
+    if (rate>0){ heat=Math.max(0, heat-rate*dt); if (st>0 && stars()===0){ sys('😮‍💨 수배 해제! 경찰이 포기했어요'); toast('😮‍💨 수배 해제!'); } }
+    render(rate>0 && heat>0);
+    const want = z==='street' && !me.dead ? [0,1,2,3,4,4][stars()] : 0;
+    if (z!=='street'){ if (list.length || car) { for (const c of [...list]) removeCop(c); if (car){ scene.remove(car); car=null; } } }
+    else {
+      const alive=list.filter(c=>!c.av.dead && !c.leave);
+      if (alive.length>want) for (const c of alive.slice(want)){ c.leave=nowP+3500; c.av.say(want===0?'에이 놓쳤네…':'철수!'); }
+      // 순찰차: 별 3개 이상이면 사이렌 켜고 도로로 와서 멈춤
+      if (stars()>=3 && !car){ const lane = me.z<214 ? 212.6 : me.z<217 ? 215.4 : me.z<220.6 ? 218.8 : 222.4; car=carMesh(); car.x=clamp(me.x-45,-58,88); car.z=lane; car.tx=clamp(me.x-4,-56,88); car.leaving=false; car.position.set(car.x,0,car.z); }
+      if (car){ if (stars()<3 && !car.leaving){ car.leaving=true; }
+        const tx = car.leaving ? car.x+60 : car.tx; const dx=tx-car.x; car.x += Math.sign(dx)*Math.min(Math.abs(dx), 14*dt); car.position.x=car.x; car.parked = !car.leaving && Math.abs(dx)<0.05;
+        const on=(t*6|0)%2; car.lr.visible=!!on; car.lb.visible=!on; if (car.leaving && car.x>95){ scene.remove(car); car=null; } }
+      if (alive.length<want && nowP>nextSpawn){
+        if (stars()>=3 && car && !car.parked){ /* 순찰차 도착 기다림 */ }
+        else { nextSpawn=nowP+(stars()>=3?1400:3200); const [x,z2] = car && car.parked ? streetClamp(car.x+(Math.random()-.5)*2, car.z-1.6, 0.4) : spawnPoint(); spawnCop(x,z2); } }
+    }
+    let nearD=1e9;
+    for (const c of [...list]){ const av=c.av;
+      if (av.dead){ if (nowP>c.koUntil){ removeCop(c); continue; } av.moving=false; }
+      else if (c.leave){ if (nowP>c.leave){ removeCop(c); continue; } const dx=c.cx-me.x, dz=c.cz-me.z, l=Math.hypot(dx,dz)||1; [c.cx,c.cz]=collide(c.cx+dx/l*2.2*dt, c.cz+dz/l*2.2*dt); av.ry=Math.atan2(dx,dz); av.moving=true; }
+      else if (!me.dead){ const dx=me.x-c.cx, dz=me.z-c.cz, d=Math.hypot(dx,dz), sp=2.6+0.15*stars();
+        if (d>1.0){ const s=Math.min(sp*dt, d-0.9); [c.cx,c.cz]=collide(c.cx+dx/d*s, c.cz+dz/d*s); av.ry=Math.atan2(dx,dz); av.moving=true;
+          if (stars()>=3 && d>2.5 && d<7 && nowP>c.nextTase){ c.nextTase=nowP+4500+Math.random()*2500; tase(c); } }
+        else { av.moving=false; av.ry=Math.atan2(dx,dz); if (nowP>c.nextAtk){ c.nextAtk=nowP+1100; av.atk=0.4; av.atkDur=0.4; av.atkType='baton'; if (near(av)) swoosh(); applyHit(me,'baton',av); } } }
+      else av.moving=false;
+      if (Math.abs(av.kvx)+Math.abs(av.kvz)>0.02) [c.cx,c.cz]=collide(c.cx+av.kvx*dt, c.cz+av.kvz*dt);
+      av.x=c.cx; av.z=c.cz; av.tick(dt,t); if (!av.dead) nearD=Math.min(nearD, Math.hypot(c.cx-me.x, c.cz-me.z)); }
+    if (list.length && nowP>shoutT){ shoutT=nowP+4000+Math.random()*3000; const c=list[Math.floor(Math.random()*list.length)]; if (!c.av.dead && !c.leave) c.av.say(['거기 서!!','도망가봤자야!','순순히 따라와!','지원 요청! 🚨','멈춰!!'][Math.floor(Math.random()*5)]); }
+    if (car) nearD=Math.min(nearD, Math.hypot(car.x-me.x, car.z-me.z));
+    // 다른 사람 화면에도 내 경찰이 보이게 (4번/초)
+    if ((list.length || car) && nowP-lastSend>250){ lastSend=nowP; sentEmpty=false;
+      send('cops', { s:stars(), c:list.map(c=>[+c.cx.toFixed(2), +c.cz.toFixed(2), +c.av.ry.toFixed(2), (c.av.moving?1:0)|(c.av.dead?2:0)|(c.av.atk>0.2?4:0)]), car: car?[+car.x.toFixed(1), car.z]:null }); }
+    else if (!list.length && !car && !sentEmpty){ sentEmpty=true; send('cops', { s:stars(), c:[], car:null }); }
+    // 남의 경찰
+    for (const [oid,G] of ghosts){ if (nowP-G.last>3000){ for (const av of G.cops) scene.remove(av.g); if (G.car) scene.remove(G.car); ghosts.delete(oid); continue; }
+      for (const av of G.cops){ const k=1-Math.exp(-10*dt); av.x+=(av.tx-av.x)*k; av.z+=(av.tz-av.z)*k; av.tick(dt,t); if (!av.dead && me) nearD=Math.min(nearD, Math.hypot(av.x-me.x, av.z-me.z)); }
+      if (G.car){ const on=(t*6|0)%2; G.car.lr.visible=!!on; G.car.lb.visible=!on; if (me) nearD=Math.min(nearD, Math.hypot(G.car.position.x-me.x, G.car.position.z-me.z)); } }
+    sirenTick(t, z==='street' ? nearD : 1e9);
+  }
+  function ghost(oid, p){ const o=others.get(oid); if (!o) return; const s=Math.max(0, Math.min(5, p.s|0)); if (o.av.wanted!==s){ o.av.wanted=s; o.av.updateTag(); }
+    let G=ghosts.get(oid); if (!G){ G={ cops:[], car:null, last:0 }; ghosts.set(oid,G); } G.last=performance.now();
+    const arr=Array.isArray(p.c)?p.c.slice(0,6):[];
+    while (G.cops.length>arr.length){ const av=G.cops.pop(); scene.remove(av.g); }
+    arr.forEach((q,i)=>{ if (!Array.isArray(q)) return; let av=G.cops[i]; if (!av){ av=makeCop('g'+oid+i, num(q[0]), num(q[1])); G.cops.push(av); }
+      av.tx=num(q[0],av.x); av.tz=num(q[1],av.z); av.ry=num(q[2],av.ry); const f=q[3]|0; av.moving=!!(f&1); av.dead=!!(f&2); if ((f&4) && av.atk<=0){ av.atk=0.4; av.atkDur=0.4; av.atkType='baton'; } });
+    if (Array.isArray(p.car)){ if (!G.car) G.car=carMesh(); G.car.position.set(num(p.car[0]),0,num(p.car[1])); } else if (G.car){ scene.remove(G.car); G.car=null; } }
+  return { update, crime, hit, clear, ghost, list, get:(id)=>byId.get(id), pairs:()=>list.map(c=>[c.id,{av:c.av}]), slowed:()=>performance.now()<slowUntil, get stars(){ return stars(); }, get heat(){ return heat; }, set heat(v){ heat=v; } };
+})();
+window.__pol=POLICE; window.__wpn=WPN;
 
 /* ---------------- 테라스 고양이: 시계 기준으로 움직여서 모두에게 같은 자리 ---------------- */
 const CAT = (()=>{
@@ -1694,7 +1847,8 @@ const TALK = {
 };
 let talkWho=null;          // { id, kind, av? }
 function talkTargets(){ const L=[]; if (!me || me.dead) return L; const zn=zoneOf(me.z);
-  if (zn==='house'){ if (!NPC.av.dead) L.push({ id:'npc', kind:'changju', name:'창주', x:NPC.av.x, z:NPC.av.z, av:NPC.av }); L.push({ id:'cat', kind:'cat', name:'냥이', x:CAT.pos[0], z:CAT.pos[1] }); }
+  if (!NPC.av.dead && zoneOf(NPC.av.z)===zn) L.push({ id:'npc', kind:'changju', name:'창주', x:NPC.av.x, z:NPC.av.z, av:NPC.av });
+  if (zn==='house'){ L.push({ id:'cat', kind:'cat', name:'냥이', x:CAT.pos[0], z:CAT.pos[1] }); }
   for (const n of SNPC.list){ if (!n.av.dead && (n.d.zone||'street')===zn) L.push({ id:n.d.id, kind:n.d.kind, name:n.d.name, x:n.av.x, z:n.av.z, av:n.av, n }); }
   return L; }
 function nearestTalk(){ let best=null, bd=1.9; for (const t of talkTargets()){ const d=Math.hypot(t.x-me.x, t.z-me.z); if (d<bd){ bd=d; best=t; } } return best; }
@@ -1913,7 +2067,8 @@ function updatePoopBtn(){ const show = me && !me.dead && (me.sit===TOILET.seat |
   if (wantPoop===true && me && me.sit===TOILET.seat){ wantPoop=false; poop(); }
   if (wantPoop===true && !target && me && me.sit!==TOILET.seat) wantPoop=false; }
 /* ---------------- 싸움: 펀치/발차기, HP, KO, 부활 ---------------- */
-const ATTACKS = { punch:{dmg:10, range:1.05, cd:0.45, dur:0.4, kb:0.65, label:'퍽!'}, kick:{dmg:18, range:1.35, cd:1.0, dur:0.55, kb:1.4, label:'빡!'}, bottle:{dmg:25, range:0, cd:0.8, dur:0.4, kb:1.1, label:'쨍그랑!'}, slap:{dmg:8, range:0, cd:0, dur:0.3, kb:0.5, label:'짝!'}, bite:{dmg:6, range:0, cd:0, dur:0.25, kb:0.3, label:'앙!'} };
+const ATTACKS = { punch:{dmg:10, range:1.05, cd:0.45, dur:0.4, kb:0.65, label:'퍽!'}, kick:{dmg:18, range:1.35, cd:1.0, dur:0.55, kb:1.4, label:'빡!'}, bottle:{dmg:25, range:0, cd:0.8, dur:0.4, kb:1.1, label:'쨍그랑!'}, slap:{dmg:8, range:0, cd:0, dur:0.3, kb:0.5, label:'짝!'}, bite:{dmg:6, range:0, cd:0, dur:0.25, kb:0.3, label:'앙!'},
+  bat:{dmg:22, range:1.5, cd:0.8, dur:0.45, kb:1.7, label:'딱!'}, pan:{dmg:18, range:1.2, cd:0.6, dur:0.4, kb:1.0, label:'팅~!'}, umb:{dmg:11, range:1.9, cd:0.45, dur:0.35, kb:0.8, label:'퍽!'}, chair:{dmg:30, range:1.3, cd:1.3, dur:0.6, kb:2.3, label:'와장창!'}, water:{dmg:4, range:8, cd:0.22, dur:0.2, kb:0.25, label:'촥! 💦'}, baton:{dmg:12, range:1.1, cd:0, dur:0.4, kb:0.9, label:'퍽!'}, taser:{dmg:8, range:0, cd:0, dur:0.3, kb:0.2, label:'지지직⚡'} };
 let shake = 0, hitStopUntil = 0;
 /* 피 튀기기: 파티클 + 바닥 핏자국 */
 const bloodParts = [], bloodDecals = [];
@@ -1935,13 +2090,15 @@ let atkReady = 0, koTimer = null;
 function attack(type){
   const A=ATTACKS[type]; if (!me || me.dead || !A) return; const now=performance.now(); if (now<atkReady) return; atkReady=now+A.cd*1000; audio();
   if (me.sit>=0) standUp(); target=null;
-  let best=null, bd=A.range+0.7; for (const o of [...others.values(), {av:NPC.av}, ...SNPC.list]){ if (o.av.dead) continue; const d=Math.hypot(o.av.x-me.x,o.av.z-me.z); if (d<bd){ bd=d; best=o; } }
+  let best=null, bd=A.range+0.7; for (const o of [...others.values(), {av:NPC.av}, ...SNPC.list, ...POLICE.list]){ if (o.av.dead) continue; const d=Math.hypot(o.av.x-me.x,o.av.z-me.z); if (d<bd){ bd=d; best=o; } }
   if (best) me.ry=Math.atan2(best.av.x-me.x, best.av.z-me.z);
   const fx=Math.sin(me.ry), fz=Math.cos(me.ry); const hits=[];
-  for (const [id,o] of [...others, ['npc',{av:NPC.av}], ...SNPC.pairs()]){ if (o.av.dead) continue; const dx=o.av.x-me.x, dz=o.av.z-me.z, d=Math.hypot(dx,dz); if (d>A.range+0.25) continue; if (d>0.05 && (dx*fx+dz*fz)/d < 0.3) continue; hits.push(id); }
+  const cone=type==='water'?0.88:0.3, hd={}; for (const [id,o] of [...others, ['npc',{av:NPC.av}], ...SNPC.pairs(), ...POLICE.pairs()]){ if (o.av.dead) continue; const dx=o.av.x-me.x, dz=o.av.z-me.z, d=Math.hypot(dx,dz); if (d>A.range+0.25) continue; if (d>0.05 && (dx*fx+dz*fz)/d < cone) continue; hits.push(id); hd[id]=d; }
+  if (type==='water'){ hits.sort((a,b)=>hd[a]-hd[b]); hits.length=Math.min(1,hits.length); sprayWater(me); }
   me.atk=A.dur; me.atkDur=A.dur; me.atkType=type; swoosh(); lastCombat=performance.now();
   send('atk', { type, ry:+me.ry.toFixed(2), hits });
-  for (const id of hits) applyHit(id==='npc' ? NPC.av : SNPC.get(id) ? SNPC.get(id).av : others.get(id).av, type, me);
+  for (const id of hits) applyHit(id==='npc' ? NPC.av : SNPC.get(id) ? SNPC.get(id).av : POLICE.get(id) ? POLICE.get(id).av : others.get(id).av, type, me);
+  WPN.useOne(type);
 }
 /* 소주병 던지기: 7잔 마실 때마다 빈 병 1개. 던진 사람이 맞았는지 판정 */
 const throwKey=()=>'dm_thrown_'+new Date().toDateString();
@@ -1984,7 +2141,7 @@ function updateFlying(dt){
   for (let i=flying.length-1;i>=0;i--){ const b=flying[i]; b.t+=dt; const nx=b.x+b.vx*dt, nz=b.z+b.vz*dt; b.vy-=9.8*dt; b.y+=b.vy*dt;
     const zb=zoneOf(b.z); const wall = zb==='street' ? (()=>{ const c=streetClamp(nx,nz); return c[0]!==nx || c[1]!==nz; })() : zb==='hall' ? (nx<HALL.x0||nx>HALL.x1||nz<HALL.z0||nz>HALL.z1) : (bottleWall(b.x,b.z,nx,nz) || nx<0 || nz<0 || nx>HOUSE.W || nz>HOUSE.D); b.x=nx; b.z=nz;
     b.m.position.set(b.x,b.y,b.z); b.m.rotation.x+=dt*14; b.m.rotation.y=Math.atan2(b.vx,b.vz);
-    let hit=null; for (const [id,o] of [...others, ['npc',{av:NPC.av}], ...SNPC.pairs(), [myId,{av:me}]]){ if (!o.av || o.av===b.av || o.av.dead) continue; if (Math.hypot(o.av.x-b.x, o.av.z-b.z)<0.42 && b.y>0.15 && b.y<1.9){ hit=[id,o.av]; break; } }
+    let hit=null; for (const [id,o] of [...others, ['npc',{av:NPC.av}], ...SNPC.pairs(), ...POLICE.pairs(), [myId,{av:me}]]){ if (!o.av || o.av===b.av || o.av.dead) continue; if (Math.hypot(o.av.x-b.x, o.av.z-b.z)<0.42 && b.y>0.15 && b.y<1.9){ hit=[id,o.av]; break; } }
     if (hit || wall || b.y<=0.05 || b.t>2.5){ scene.remove(b.m); flying.splice(i,1); shatter(b.x, Math.max(0.1,b.y), b.z);
       if (hit && b.mine){ send('bhit', { hit:hit[0] }); applyHit(hit[1], 'bottle', me); } } }
 }
@@ -1997,7 +2154,7 @@ function applyHit(victim, type, attacker){
   victim.flash=0.45; victim.hitT=0.35; victim.setHp(victim.hp - dmg);
   victim.pop(`${A.label} -${dmg}`, '#ff3b30', true, 1.75); victim.pop('💥', '#fff', true, type==='kick'?0.7:1.05);
   spawnBlood(victim.x+ux*-0.1, type==='kick'?0.75:1.12, victim.z+uz*-0.1, ux, uz, type==='kick'?22:14);
-  if (near(victim)) thump(type==='kick');
+  if (near(victim)){ if (type==='water') swoosh(); else thump(type==='kick'||type==='bat'||type==='chair'); if (type==='pan') ting(); }
   if (victim.sit<0){ victim.kvx = ux*A.kb*9; victim.kvz = uz*A.kb*9; }
   if (attacker===me || victim===me){ shake = Math.max(shake, victim===me ? (type==='kick'?0.5:0.3) : (type==='kick'?0.25:0.15)); hitStopUntil = performance.now() + (type==='kick'?110:70); }
   if (victim===me){
@@ -2005,10 +2162,10 @@ function applyHit(victim, type, attacker){
     if (me.hp<=0) die(attacker, type); else setTimeout(()=>sendMove(true), 320); scheduleTrack();
   } else {
     const o=others.get(victim.id); if (o){ o.net=null; o.target=null; }
-    if (victim===NPC.av) NPC.hit(attacker, type); else if (victim.snpc) SNPC.hit(victim, attacker, type); else if (victim.hp<=0) victim.dead=true;
+    if (victim===NPC.av) NPC.hit(attacker, type); else if (victim.cop) POLICE.hit(victim, attacker, type); else if (victim.snpc){ SNPC.hit(victim, attacker, type); if (attacker===me) POLICE.crime(victim.hp<=0?1.0:0.34); } else if (victim.hp<=0) victim.dead=true;
   }
 }
-const KF_ICON={ punch:'👊', kick:'🦶', bottle:'🍾', faint:'🍶💫', catpoop:'💩🐾', fall:'🏢💨', car:'🚗💥', bite:'🐕', slap:'🖐️' };
+const KF_ICON={ punch:'👊', kick:'🦶', bottle:'🍾', faint:'🍶💫', catpoop:'💩🐾', fall:'🏢💨', car:'🚗💥', bite:'🐕', slap:'🖐️', bat:'🏏', pan:'🍳', umb:'☂️', chair:'🪑', water:'🔫', baton:'👮', taser:'⚡' };
 function killFeed(by, w, victim){ const box=$('kfeed'); if (!box) return; const d=document.createElement('div');
   const mine = me && (by===me.name || victim===me.name); if (mine) d.className='me';
   const a=document.createElement('span'); a.className='a'; a.textContent=String(by||'').slice(0,14); const ic=document.createElement('span'); ic.className='w'; ic.textContent=KF_ICON[w]||'💥'; const v=document.createElement('span'); v.className='v'; v.textContent=String(victim||'').slice(0,14);
@@ -2019,6 +2176,8 @@ function die(attacker, w){
   send('act', { type:'ko', by: attacker ? attacker.name : '', w: w||'' }); sendMove(true); killFeed(attacker?attacker.name:'', w, me.name);
   sys(`💀 ${attacker ? attacker.name+'에게 ' : ''}KO 당했어요`);
   $('koMsg').textContent = attacker ? `${attacker.name}한테 맞고 뻗었어요` : '뻗었어요'; $('ko').style.display='block';
+  if (attacker && attacker.cop){ $('koMsg').textContent='🚔 체포됐어요! 유치장에서 반성 중… (수배 해제)'; sys(`🚔 ${me.name} 경찰에 체포됨`); POLICE.clear(); }
+  WPN.dropAll();
   let n=5; $('koCount').textContent=`${n}초 뒤 현관에서 부활`;
   clearInterval(koTimer); koTimer=setInterval(()=>{ n--; if (n>0){ $('koCount').textContent=`${n}초 뒤 현관에서 부활`; } else { clearInterval(koTimer); respawn(); } }, 1000);
 }
@@ -2052,7 +2211,7 @@ $('aMenu').onclick=()=>{ drinkOpen=!$('actions').classList.contains('open'); $('
     b.classList.add('press'); setTimeout(()=>b.classList.remove('press'),140); audio(); b.onclick(e); });
   A.addEventListener('click', e=>{ const b=e.target.closest('button'); if (b && b===lastB && performance.now()-lastT<900){ e.stopPropagation(); e.preventDefault(); } }, true);
 }
-$('aPunch').onclick=()=>attack('punch'); $('aKick').onclick=()=>attack('kick');
+$('aPunch').onclick=()=>attack(WPN.cur||'punch'); $('aWpn').onclick=()=>WPN.cycle(); $('aPick').onclick=()=>WPN.pick(); $('aKick').onclick=()=>attack('kick');
 $('aSit').onclick=()=>{ if (!me || me.dead) return; if (me.sit>=0){ standUp(); } else { const i=nearestFreeSeat(me.x,me.z); if (i<0) toast('빈 자리가 없어요'); else sitAt(i); } };
 
 /* ---------------- 채팅 ---------------- */
@@ -2073,7 +2232,6 @@ function updateHUD(){
   const n = others.size + (me?1:0);
   $('count').textContent = online ? `지금 ${n}명 같이 있음 (최대 ${MAX_PLAYERS})` : (channel ? '연결 중…' : '혼자 모드');
   let total = me ? me.drinks : 0; for (const o of others.values()) total += o.av.drinks;
-  $('total').textContent = `다 같이 ${total}잔 · 약 ${(total/EMPTY_BOTTLES_PER).toFixed(1)}병`;
   updateEmpties(total);
   const who=$('who'); who.textContent=''; const list=[...(me?[[myId,me]]:[]), ...[...others].map(([id,o])=>[id,o.av])];
   for (const [id,av] of list){ const row=document.createElement('div'); row.textContent = `${id===myId?'⭐ ':'• '}${av.name} — ${av.drinks}잔${av.sit>=0?' (앉음)':''}`; who.appendChild(row); }
@@ -2097,7 +2255,7 @@ addEventListener('keydown', e=>{
   if (talkWho && /^[1-5]$/.test(e.key)){ talkPick(+e.key-1); return; } if (talkWho && e.key==='Escape'){ talkClose(); return; }
   if (e.code==='Space'){ e.preventDefault(); jump(); return; }
   const k=keyOf(e); if (MOVE_KEYS.has(k) && !e.repeat){ const now=performance.now(); if (lastMoveKey===k && now-lastMoveT<320) runKey=true; lastMoveKey=k; lastMoveT=now; } input.keys.add(k);
-  if ((k==='1' || k==='3') && !e.repeat) drinkOne(); if (k==='2') act('cheers'); if (k==='e') $('aSit').onclick(); if (k==='4' && !e.repeat) sayOut('줴줴이야'); if (k==='f') attack('punch'); if (k==='g') attack('kick'); if (k==='p') poop(); if (k==='c') drinkCondition(); if (k==='b') wbToggle(); if (k==='t') throwBottle(); if (k==='q') catLove('pet'); if (k==='l') lieToggle(); if (k==='r') catLove('churu'); if (k==='x'){ talkWho?talkClose():talkOpen(); }
+  if ((k==='1' || k==='3') && !e.repeat) drinkOne(); if (k==='2') act('cheers'); if (k==='e') $('aSit').onclick(); if (k==='4' && !e.repeat) sayOut('줴줴이야'); if (k==='f') attack(WPN.cur||'punch'); if (k==='v') WPN.pick(); if (k==='z') WPN.cycle(); if (k==='g') attack('kick'); if (k==='p') poop(); if (k==='c') drinkCondition(); if (k==='b') wbToggle(); if (k==='t') throwBottle(); if (k==='q') catLove('pet'); if (k==='l') lieToggle(); if (k==='r') catLove('churu'); if (k==='x'){ talkWho?talkClose():talkOpen(); }
 });
 addEventListener('keyup', e=>{ input.keys.delete(keyOf(e)); if (![...input.keys].some(k=>MOVE_KEYS.has(k))) runKey=false; });
 addEventListener('blur', ()=>{ input.keys.clear(); runKey=false; });
@@ -2143,7 +2301,6 @@ const marker=new THREE.Mesh(new THREE.RingGeometry(0.12,0.17,24), new THREE.Mesh
     me = new Avatar(myId, name, pick); me.vx=0; me.vz=0;
     const d = parseInt(store.get('dm_drinks_'+new Date().toDateString())||'0',10); if (d>0) me.setDrinks(d); bac = 0; // 새로고침하면 맨정신에서 시작
     camYaw = HOUSE.spawn.ry+Math.PI; $('gate').remove(); updateHUD(); connect();
-    sys('바닥을 누르면 걸어가고, 방석을 누르면 앉아요. 🥃 원샷(1) 🥂 짠(2), 7잔마다 🍾 던질 병 충전!');
     setTimeout(()=>{ if (me.sit<0 && !target){ const i=nearestFreeSeat(me.x,me.z,true); if (i>=0) sitAt(i); } }, 2200);
   };
   $('enter').onclick=enter; $('nameIn').addEventListener('keydown',e=>{ if (e.key==='Enter') enter(); });
@@ -2172,7 +2329,7 @@ function step(){
     const m=Math.hypot(ix,iz); let vx=0, vz=0; const joyRun = Math.hypot(input.x,input.z)>0.92;
     me.run = m>0.15 && (runKey || joyRun) && !me.dead;
     if (m>0.15){ if (me.sit>=0) standUp(); target=null; const s=Math.min(1,m)/m; ix*=s; iz*=s;
-      const sin=Math.sin(camYaw), cos=Math.cos(camYaw), SP=SPEED*(me.run?1.8:1);
+      const sin=Math.sin(camYaw), cos=Math.cos(camYaw), SP=SPEED*(me.run?1.8:1)*(POLICE.slowed()?0.45:1);
       vx = (ix*cos + iz*sin)*SP; vz = (-ix*sin + iz*cos)*SP;
       // 폰 조이스틱: 옆으로 가면 카메라가 천천히 등 뒤로 따라 돎 (화면을 계속 돌릴 필요 없게)
       if (autoCam && (input.x||input.z) && iz<0.5 && performance.now()-lastCamDrag>900){ const want=Math.atan2(vx,vz)+Math.PI, d=Math.atan2(Math.sin(want-camYaw), Math.cos(want-camYaw)); camYaw += d*Math.min(1, dt*2.2*Math.min(1,Math.abs(ix)+0.15)); } }
@@ -2201,7 +2358,7 @@ function step(){
     if (Math.abs(av.kvx)+Math.abs(av.kvz)>0.02){ [av.x,av.z]=collide(av.x+av.kvx*dt, av.z+av.kvz*dt); }
     av.tick(dt,t);
   }
-  updateDrunk(dt, t); NPC.update(dt, t); SNPC.update(dt, t); CAT.update(dt, t); updateCatPoops(t); updateFlying(dt); updateThrowBtn(); updateDoors(dt); updateBlood(dt); updateStreet(dt); updateElevator(dt);
+  updateDrunk(dt, t); NPC.update(dt, t); SNPC.update(dt, t); POLICE.update(dt, t); WPN.update(dt, t); CAT.update(dt, t); updateCatPoops(t); updateFlying(dt); updateThrowBtn(); updateDoors(dt); updateBlood(dt); updateStreet(dt); updateElevator(dt);
   for (let i=floaters.length-1;i>=0;i--){ const f=floaters[i]; f.t+=dt; f.s.position.y=(f.y0||1.5)+f.t*(f.big?1.1:0.6); if (f.big){ const sc=f.t<0.12 ? 0.6+f.t/0.12*0.6 : 1.2-Math.min(0.2,(f.t-0.12)); if (!f.base) f.base=f.s.scale.clone(); f.s.scale.set(f.base.x*sc, f.base.y*sc, 1); } f.s.material.opacity=1-f.t/1.4; if (f.t>1.4){ f.parent.remove(f.s); f.s.material.map.dispose(); f.s.material.dispose(); floaters.splice(i,1); } }
   if (markerT>0){ markerT-=dt; marker.material.opacity=markerT; if (markerT<=0) marker.visible=false; }
 
