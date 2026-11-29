@@ -64,6 +64,10 @@ body.touch #chatlog{bottom:calc(210px + env(safe-area-inset-bottom));width:min(5
 #drunk{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 28%,rgba(90,10,70,.45) 62%,rgba(25,0,25,.92) 100%)}
 #drunkTag{left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);padding:6px 12px;font-size:14px;display:none}
 #faint{position:fixed;inset:0;z-index:15;background:#000;opacity:0;pointer-events:none;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#f6efe6;font-size:22px;text-align:center;transition:opacity 1.2s}
+#talk{pointer-events:auto;left:50%;bottom:76px;transform:translateX(-50%);width:min(440px,calc(100vw - 150px));padding:12px 14px;display:none;z-index:30;border:1px solid rgba(255,210,120,.35)}
+#talk .th{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#talk .th b{color:#ffd27a;font-size:17px}#talk .th button{background:none;border:0;color:#ccc;font-size:18px;cursor:pointer}
+#talkLine{white-space:pre-line;font-size:15px;line-height:1.45;margin-bottom:8px;color:#fff}
+#talkOpts{display:flex;flex-direction:column;gap:5px}#talkOpts button{text-align:left;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;font-size:14px;cursor:pointer}#talkOpts button:active{background:rgba(255,210,120,.3)}
 #ko{left:50%;top:38%;transform:translate(-50%,-50%);padding:16px 22px;font-size:18px;text-align:center;display:none;line-height:1.5}
 #ko b{font-size:30px;color:#ff6b6b}
 #toast{left:50%;top:30%;transform:translateX(-50%);padding:10px 16px;font-size:15px;opacity:0;transition:opacity .3s;white-space:nowrap}
@@ -150,6 +154,7 @@ body.touch #chatlog{bottom:calc(210px + env(safe-area-inset-bottom));width:min(5
 <div id="joy" class="hud panel"><i></i></div>
 <div id="actions" class="hud">
   <button id="aWb" style="display:none" data-key="B" title="단축키 B"><span>✍️</span>방명록 쓰기</button>
+  <button id="aTalk" style="display:none" data-key="X" title="단축키 X"><span>💬</span><b id="aTalkT">말걸기</b></button>
   <button id="aPet" style="display:none" data-key="Q" title="단축키 Q"><span>🐱</span>쓰다듬기</button>
   <button id="aChur" style="display:none" data-key="R" title="단축키 R"><span>🍥</span><b id="aChurT">츄르 주기</b></button>
   <button id="aLie" style="display:none" data-key="L" title="단축키 L"><span>🛏️</span><b id="aLieT">눕기</b></button>
@@ -171,6 +176,7 @@ body.touch #chatlog{bottom:calc(210px + env(safe-area-inset-bottom));width:min(5
 <div id="toast" class="hud panel"></div>
 <div id="kfeed"></div>
 <div id="drunk"></div><div id="drunkTag" class="hud panel">🌀 어질어질…</div><div id="faint"><b id="faintTitle" style="font-size:32px">🍺 필름 끊김…</b><span id="faintMsg" style="margin-top:10px;opacity:.8">zZZ</span></div>
+<div id="talk" class="hud panel"><div class="th"><b id="talkName"></b><button id="talkX">✕</button></div><div id="talkLine"></div><div id="talkOpts"></div></div>
 <div id="ko" class="hud panel"><b>💀 KO!</b><br><span id="koMsg"></span><br><span id="koCount"></span></div>
 
 <div id="gate">
@@ -190,7 +196,7 @@ body.touch #chatlog{bottom:calc(210px + env(safe-area-inset-bottom));width:min(5
 <script>
 // 주요 업데이트 (최신이 위). 배포할 때마다 맨 위에 한 줄 추가 + 버전 올리기
 window.CHANGELOG = [
-  ['1.38','11/29 19:50','🛗 엘리베이터 탑승 연출: 문 닫힘 → 층 숫자 22→1 / 1→22 → 띵 → 문 열림'],
+  ['1.38','11/29 20:10','🛗 엘리베이터 탑승 연출 (문 닫힘 → 22→1층 → 띵 → 문 열림) · 💬 창주/냥이/거리 행인/강아지 근처에서 말걸기 (X) → 캐릭터별 대화, 시비 걸면 덤빔'],
   ['1.37','11/29 16:20','🗺 바깥 거리를 실제 지도대로 (디마크 A/B동·KFC·당산원치과·13/12번 출구·골목·하나마토·다이소·올리브영·2호선 당산역) · 🚗 달리는 차, 치이면 사망 · 🧍 아저씨/아가씨/학생/할머니/강아지 행인, 때리면 반격 · 🚪 현관 → 22층 복도 → 🛗 엘리베이터 → 1층 · 🏢 난간 근처에서 점프만 해도 떨어짐'],
   ['1.36','11/29 13:40','🏢 베란다 난간 쪽으로 점프하면 22층에서 뚝 → 당산역 13번 출구 앞 양평로에 착지 (디마크당산 입구로 들어가면 집으로) · 🥊 한마바키 고무고무 펀치 삭제'],
   ['1.35','11/27 21:23','📱 폰에서 버튼·조이스틱·상단바 크기 줄임'],
@@ -1171,6 +1177,8 @@ function connect(){
   channel.on('broadcast', { event:'throw' }, ({payload:p})=>{ if (!p || p.id===myId) return; const o=others.get(p.id); if (!o) return; o.av.ry=num(p.ry,o.av.ry); o.av.atk=0.4; o.av.atkDur=0.4; o.av.atkType='punch'; launchBottle(o.av, num(p.x,o.av.x), num(p.z,o.av.z), num(p.ry,0), false); });
   channel.on('broadcast', { event:'bhit' }, ({payload:p})=>{ if (!p || p.id===myId) return; const o=others.get(p.id); if (!o || typeof p.hit!=='string') return; const h=p.hit;
     if (h===myId) applyHit(me, 'bottle', o.av); else if (h==='npc') applyHit(NPC.av, 'bottle', o.av); else if (SNPC.get(h)) applyHit(SNPC.get(h).av, 'bottle', o.av); else { const v=others.get(h); if (v) applyHit(v.av, 'bottle', o.av); } });
+  channel.on('broadcast', { event:'talk' }, ({payload:p})=>{ if (!p || p.id===myId) return; const o=others.get(p.id); const D=TALK[p.k]; if (!o || !D) return; const op=D.opts[p.o]; if (!op || !op[2][p.r]) return; o.av.say(op[1]);
+    const t = p.w==='npc' ? { av:NPC.av } : p.w==='cat' ? { id:'cat' } : SNPC.get(String(p.w)) ? { av:SNPC.get(String(p.w)).av, n:SNPC.get(String(p.w)) } : null; if (!t) return; setTimeout(()=>talkSay(t, op[2][p.r]), 450); if (t.n) SNPC.hold(t.n, o.av); });
   channel.on('broadcast', { event:'snatk' }, ({payload:p})=>{ if (!p || p.id===myId) return; const o=others.get(p.id), n=SNPC.get(String(p.s)); if (!o || !n || !ATTACKS[p.type] || n.av.dead) return; SNPC.showAtk(n, p.type); applyHit(o.av, p.type, n.av); });
   channel.on('broadcast', { event:'npcatk' }, ({payload:p})=>{ if (!p || p.id===myId) return; const o=others.get(p.id); if (!o || !ATTACKS[p.type]) return; NPC.showAtk(p.type); applyHit(o.av, p.type, NPC.av); });
   channel.on('broadcast', { event:'atk' }, ({payload:p})=>{ if (!p || p.id===myId) return; const o=others.get(p.id); const A=ATTACKS[p.type]; if (!o || !A || o.av.dead) return;
@@ -1403,6 +1411,7 @@ const SNPC = (()=>{
         else { const dd=Math.hypot(tg.x-n.cx, tg.z-n.cz), reach=d.kind==='dog'?0.75:0.95;
           if (dd>reach) moveTo(n, tg.x, tg.z, SPD[d.kind]*(av.run?1:1), dt); else { av.moving=false; av.ry=Math.atan2(tg.x-n.cx, tg.z-n.cz);
             if (nowP>n.nextAtk){ n.nextAtk=nowP+CD[d.kind]*1000; const type=ATK[d.kind]; showAtk(n,type); if (tg===me){ applyHit(me, type, av); send('snatk',{ s:d.id, type }); } } } } }
+      else if (n.mode==='talk'){ av.moving=false; const w=n.talkWho; if (w) av.ry=Math.atan2(w.x-n.cx, w.z-n.cz); if (nowP>n.talkUntil) n.mode='return'; }
       else if (n.mode==='return'){ const [rx,rz]=routePos(n,now); if (moveTo(n, rx, rz, 2.2, dt)<0.3) n.mode='route'; }
       else { const [rx,rz,dir]=routePos(n,now); const px=n.cx, pz=n.cz; n.cx=rx; n.cz=rz; av.moving=true; const mx=rx-px, mz=rz-pz; if (Math.abs(mx)+Math.abs(mz)>1e-4) av.ry=Math.atan2(mx,mz); }
       if (!av.dead && av.hp<100 && nowP-n.lastHurt>6000){ n.regen=(n.regen||0)+dt*5; if (n.regen>=1){ av.setHp(av.hp+Math.floor(n.regen)); n.regen%=1; } }
@@ -1410,7 +1419,9 @@ const SNPC = (()=>{
       av.x=n.cx; av.z=n.cz; av.g.visible=vis; if (!vis) continue; av.tick(dt,t);
       if (av.dog){ const w=av.moving?Math.sin(t*14):0; av.dog.legs.forEach((l,i)=>{ l.rotation.x=(i%2?w:-w)*0.6; }); av.dog.tail.rotation.z=Math.sin(t*(n.mode==='angry'?20:8))*0.5; av.dog.rotation.z = av.dead?Math.PI/2:0; av.dog.position.y = av.dead?0.15:0; }
     } }
-  const api={ list, get:(id)=>byId.get(id), pairs:()=>list.map(n=>[n.d.id,{av:n.av}]), hit, showAtk, update }; window.__sn=api; return api;
+  function hold(n, who){ if (n.mode==='angry' || n.mode==='ko') return; n.mode='talk'; n.talkUntil=performance.now()+9000; n.talkWho=who; }
+  function provoke(n, who){ if (n.av.dead || !who) return; n.angry={ id:who.id, until:performance.now()+12000 }; n.mode='angry'; n.av.pop('💢','#ff3b30',true,1.6); for (const q of list){ if ((q.d.follow===n.d.id || n.d.follow===q.d.id) && !q.av.dead){ q.angry={ id:who.id, until:performance.now()+12000 }; q.mode='angry'; } } }
+  const api={ hold, provoke, list, get:(id)=>byId.get(id), pairs:()=>list.map(n=>[n.d.id,{av:n.av}]), hit, showAtk, update }; window.__sn=api; return api;
 })();
 
 /* ---------------- 테라스 고양이: 시계 기준으로 움직여서 모두에게 같은 자리 ---------------- */
@@ -1491,6 +1502,74 @@ function lieToggle(){ if (!me || me.dead) return; if (me.sit===BED.seat){ standU
   if (!bedNear()){ toast('침대 옆으로 가서 눌러요 🛏️'); return; } if (seatTakenBy(BED.seat)){ toast('누가 누워 있어요'); return; }
   target=null; me.sit=BED.seat; me.x=BED.sx; me.z=BED.sz; me.ry=Math.PI/2; me.pop('💤 벌러덩','#c9b6ff'); sendMove(true); scheduleTrack(); }
 // 냥이 친밀도: 쓰다듬기 +1 (3초 쿨), 츄르 +5 (30초 쿨). 서버에 이름별로 누적
+/* ---------------- 💬 대화 (GTA 느낌): 캐릭터·동물 근처에서 말걸기 → 선택지 → 캐릭터별 대사 ----------------
+   선택지 [버튼 글, 내가 하는 말, 대답들, 효과]  효과: anger(시비 → 화나서 덤빔) / money / pet / churu */
+const TALK = {
+  changju:{ greet:['왔냐? 신발 정리하고 들어와라','또 너냐… 술은 사왔고?','어 왔어? 거기 방석 앉아','조용히 해라. 나 예민하다'],
+    opts:[ ['👋 안녕 창주야','창주야 안녕~',['그래 안녕. 근데 왜 이렇게 늦었냐','인사는 됐고 잔이나 채워','안녕은 무슨, 지금 몇 시인 줄 알아?']],
+           ['🍶 한잔 하자','창주야 한잔 하자!',['그래 오늘 다 죽었다 🍶','5병 넘으면 침대로 직행인 거 알지?','짠은 내가 먼저 한다. 그게 룰이야']],
+           ['📺 창예 TV 틀어줘','창예 TV 틀어줘',['창예 TV는 유료다. 소주 한 병','오늘 방송은 \'창주는 예민해\' 특집이다','TV는 내 기분 좋을 때만 켜져']],
+           ['💪 한마바키 언제 돼?','한마바키 모드 언제 돼?',['5분마다 1분. 그때 덤비든가','그 얘기 꺼내지 마라… 근육이 반응한다 💢','너 그때 맞을 준비 됐냐?']],
+           ['😏 창주 예민하네?','창주 오늘 좀 예민하다?',['예민 아니거든?!! 💢','…지금 나 건드린 거 맞지?','한 번만 더 말해봐 😡'],'anger'] ] },
+  man:{ greet:['허허 젊은이, 무슨 일이요','어이 학생! …아 학생 아닌가?','바쁘니까 짧게 해','요즘 젊은 것들은 인사를 안 해'],
+    opts:[ ['👋 인사하기','안녕하세요~',['어 그래 반갑다','인사성 바르네. 우리 아들도 좀 이래야 하는데','허허 그래, 밥은 먹었고?']],
+           ['🗺 길 물어보기','당산역 어디예요?',['바로 저기 2호선 고가 밑이잖아. 눈 있어?','13번 출구는 KFC 옆이고, 9호선은 땅 밑이다','나도 몰라. 나도 길 잃었어']],
+           ['💸 만원만 빌려줘요','아저씨 만원만 빌려주세요',['내가 ATM이냐?','나도 와이프한테 용돈 받아 쓴다…','허허… 옜다, 대신 갚아라'],'money'],
+           ['🍶 술 한잔 하실래요?','아저씨 한잔 하실래요?',['오 좋지! …아니다 와이프한테 혼나','2차는 하나마토 콜?','나 주량 3병이야. 감당 되겠어?']],
+           ['😏 시비 걸기','아저씨 배 나왔네요 ㅋ',['뭐? 이 녀석이!!','너 몇 살이야 어?!','오늘 제대로 걸렸다 💢'],'anger'] ] },
+  woman:{ greet:['네? 저요?','아 깜짝이야…','무슨 일이세요?','저 바빠요 🙄'],
+    opts:[ ['👋 인사하기','안녕하세요!',['아 네… 안녕하세요','혹시 아는 분이세요?','ㅎㅎ 안녕하세요~']],
+           ['☕ 커피 한잔 할래요?','저기 커피 한잔 하실래요?',['남자친구 있어요','스벅은 반대편이에요 👉','…번호 따는 거예요 지금? ㅋㅋ']],
+           ['🐕 강아지 귀엽네요','강아지 너무 귀엽네요',['그쵸?! 이름은 비밀이에요','만지지 마세요 물어요 ㅎ','우리 애기가 사람을 좀 가려요']],
+           ['🛍 다이소 어디예요?','다이소 어디 있어요?',['길 건너 바로 앞이요','횡단보도로 건너세요. 무단횡단하면 차에 치여요 진짜','저도 지금 가는 중이에요']],
+           ['😏 시비 걸기','화장 좀 진하네요?',['뭐라고요?!','와 진짜 미쳤나봐','신고할 거예요!! 💢'],'anger'] ] },
+  teen:{ greet:['아 왜요','헐 뭐야','저 학원 늦었는데요','ㅇㅇ 뭐요'],
+    opts:[ ['👋 인사하기','안녕 학생~',['…네 안녕하세요','아저씨 누구세요?','ㅎㅇ']],
+           ['📱 요즘 뭐가 유행이야?','요즘 뭐가 유행이야?',['그걸 물어보는 순간 이미 늦은 거예요','줴줴이야 모르세요? ㅋㅋ','틱톡 하세요 틱톡']],
+           ['📚 공부 열심히 해','공부 열심히 해라~',['아 잔소리 그만요','엄마랑 똑같은 소리 하시네','네네 알겠습니다~']],
+           ['💸 용돈 줄까?','용돈 줄까?',['진짜요?? …아 장난이구나','오 감사합니다! 근데 안 받을게요 이상해서','그런 사람 따라가지 말랬어요'],'money'],
+           ['😏 시비 걸기','야 너 키 작다?',['아 진짜 덤벼요!','저 태권도 검은띠예요','엄마!!! 💢'],'anger'] ] },
+  grandma:{ greet:['아이고 누구여','젊은이 밥은 먹었어?','이 늦은 밤에 뭐 하고 댕기누','에구 허리야'],
+    opts:[ ['👋 인사하기','할머니 안녕하세요!',['아이고 착하다 착해','그래그래, 밥은 먹고 다니냐','우리 손주 닮았네']],
+           ['🧺 짐 들어드릴게요','할머니 짐 들어드릴게요',['아이고 고마워라… 근데 짐 없어','요즘 이런 젊은이가 없어','됐어, 내가 너보다 힘 세'],'money'],
+           ['🍚 밥 사주세요','할머니 밥 사주세요',['그래 저기 김대장 가자','국밥 먹어 국밥. 술은 그만 먹고','돈 없어. 연금 날이 다음 주여']],
+           ['🍶 술 드실래요?','할머니 소주 한잔 하실래요?',['내가 왕년에 이 동네 주당이었어','두 병까지는 물이여','쬐끔만 줘봐']],
+           ['😏 시비 걸기','할머니 느려요~',['이놈이 어디서!!','지팡이 맛 좀 볼텨?','요즘 것들은 버릇이 없어 💢'],'anger'] ] },
+  dog:{ greet:['왈! 🐕','킁킁… 킁킁','꼬리 살랑살랑 🐾','으르… (쳐다봄)'],
+    opts:[ ['🤚 쓰다듬기','착하지~ 쓰담쓰담',['낑낑 💕 (배 보여줌)','핥핥 😋','꼬리 프로펠러 가동 🌀']],
+           ['🦴 간식 주기','옜다 간식!',['왈왈!! 🦴 (순식간에 사라짐)','앉아 손 엎드려 다 해드림','(간식 들고 도망감) 🏃']],
+           ['🐕 멍멍! 따라 짖기','멍멍!',['멍멍멍!!','왈? (고개 갸웃)','아우우우~ 🌕']],
+           ['😠 으르렁 하기','으르르르…',['으르르르!!','컹컹컹!! 💢','(이빨 보임) 🦷'],'anger'] ] },
+  cat:{ greet:['냥? 🐱','(쳐다만 봄)','골골골…','하암~ 😪'],
+    opts:[ ['🤚 쓰다듬기','냥이야 이리 와~',['골골골… 💕','(손 깨묾) 냥!','쓰다듬는 건 3초까지다냥'],'pet'],
+           ['🍥 츄르 주기','츄르 먹을래?',['냐아아앙!!! 😻','츄르는 사랑이다냥','하나 더 내놔라냥'],'churu'],
+           ['💬 오늘 뭐 했어?','냥이 오늘 뭐 했어?',['잤다냥. 그리고 또 잤다냥','바닥에 선물 놔뒀다냥 💩','창주 이불에 털 묻혔다냥']],
+           ['🏠 집사가 누구야?','너 집사가 누구야?',['츄르 많이 준 사람이 집사다냥','창주는 그냥 동거인이다냥','너도 지원할 수 있다냥']] ] },
+};
+let talkWho=null;          // { id, kind, av? }
+function talkTargets(){ const L=[]; if (!me || me.dead) return L; const zn=zoneOf(me.z);
+  if (zn==='house'){ if (!NPC.av.dead) L.push({ id:'npc', kind:'changju', name:'창주', x:NPC.av.x, z:NPC.av.z, av:NPC.av }); L.push({ id:'cat', kind:'cat', name:'냥이', x:CAT.pos[0], z:CAT.pos[1] }); }
+  if (zn==='street') for (const n of SNPC.list){ if (!n.av.dead) L.push({ id:n.d.id, kind:n.d.kind, name:n.d.name, x:n.av.x, z:n.av.z, av:n.av, n }); }
+  return L; }
+function nearestTalk(){ let best=null, bd=1.9; for (const t of talkTargets()){ const d=Math.hypot(t.x-me.x, t.z-me.z); if (d<bd){ bd=d; best=t; } } return best; }
+function talkSay(t, text){ if (t.id==='cat') CAT.say(text); else if (t.av) t.av.say(text); }
+function talkOpen(){ const t=nearestTalk(); if (!t){ toast('가까이 가서 말 걸어요 💬'); return; } talkWho=t; const D=TALK[t.kind];
+  me.ry=Math.atan2(t.x-me.x, t.z-me.z); sendMove(true); if (t.n) SNPC.hold(t.n, me);
+  const g=D.greet[Math.floor(Math.random()*D.greet.length)]; talkSay(t,g); talkRender(t, g); }
+function talkRender(t, line){ $('talkName').textContent=t.name; $('talkLine').textContent=line; const box=$('talkOpts'); box.innerHTML='';
+  TALK[t.kind].opts.forEach((o,i)=>{ const b=document.createElement('button'); b.textContent=`${i+1}. ${o[0]}`; b.onclick=()=>talkPick(i); box.appendChild(b); });
+  $('talk').style.display='block'; }
+function talkClose(){ talkWho=null; $('talk').style.display='none'; }
+function talkPick(i){ const t=talkWho; if (!t) return; const o=TALK[t.kind].opts[i]; if (!o) return; const r=Math.floor(Math.random()*o[2].length);
+  me.say(o[1]); setTimeout(()=>talkSay(t, o[2][r]), 450); send('talk',{ w:t.id, k:t.kind, o:i, r }); if (t.n) SNPC.hold(t.n, me);
+  $('talkLine').textContent=`나: ${o[1]}\n${t.name}: ${o[2][r]}`;
+  if (o[3]==='anger'){ setTimeout(()=>{ if (t.id==='npc') NPC.hit(me,'talk'); else if (t.n) SNPC.provoke(t.n, me); toast('💢 화났다! 튀어!'); }, 700); talkClose(); }
+  else if (o[3]==='money' && r===2){ toast('💸 만원 받았다 (진짜 받음 ㅋ)'); }
+  else if (o[3]==='pet') catLove('pet'); else if (o[3]==='churu') catLove('churu'); }
+function updateTalkBtn(){ const t=me && !me.dead && !elevRide ? nearestTalk() : null; const b=$('aTalk');
+  const sh=!!t; if (b.style.display!==(sh?'':'none')) b.style.display=sh?'':'none'; if (t && b.dataset.who!==t.name){ b.dataset.who=t.name; $('aTalkT').textContent=`${t.name} 말걸기`; }
+  if (talkWho){ const now=talkTargets().find(q=>q.id===talkWho.id); if (!now || Math.hypot(now.x-me.x, now.z-me.z)>3.5) talkClose(); } }
+
 let petCd=0, churCd=0;
 const catNear = () => me && !me.dead && Math.hypot(me.x-CAT.pos[0], me.z-CAT.pos[1]) < 1.6;
 function catLove(kind){
@@ -1679,7 +1758,7 @@ function poop(){ if (!me || me.dead) return; audio();
     const bz=1.24*SCALE, dx=(7.04+7.57)/2*SCALE; if (me.z>bz){ wantPoop=2; goTo(dx, bz+0.45); } else { wantPoop=true; sitAt(TOILET.seat); } return; }
   if (performance.now()<poopCd){ toast('아직 안 나와요… 😣'); return; }
   poopCd=performance.now()+6000; record('poop',1); doActEffect(me,'poop',null,true); send('act',{type:'poop'}); }
-$('aPoop').onclick=poop; { const ab=$('autoCamBtn'); const paint=()=>ab.textContent=`🎥 자동 시점: ${autoCam?'켜짐':'꺼짐'} (움직이면 카메라가 등 뒤로)`; paint(); ab.onclick=()=>{ autoCam=!autoCam; try{ localStorage.setItem('dm_autocam', autoCam?'1':'0'); }catch{} paint(); }; } $('aLie').onclick=lieToggle; $('aPet').onclick=()=>catLove('pet'); $('aChur').onclick=()=>catLove('churu'); $('aThrow').onclick=throwBottle; $('aWb').onclick=wbToggle;
+$('aPoop').onclick=poop; $('aTalk').onclick=()=>talkWho?talkClose():talkOpen(); $('talkX').onclick=talkClose; { const ab=$('autoCamBtn'); const paint=()=>ab.textContent=`🎥 자동 시점: ${autoCam?'켜짐':'꺼짐'} (움직이면 카메라가 등 뒤로)`; paint(); ab.onclick=()=>{ autoCam=!autoCam; try{ localStorage.setItem('dm_autocam', autoCam?'1':'0'); }catch{} paint(); }; } $('aLie').onclick=lieToggle; $('aPet').onclick=()=>catLove('pet'); $('aChur').onclick=()=>catLove('churu'); $('aThrow').onclick=throwBottle; $('aWb').onclick=wbToggle;
 function updatePoopBtn(){ const show = me && !me.dead && (me.sit===TOILET.seat || Math.hypot(me.x-TOILET.x, me.z-TOILET.z) < 1.6);
   const b=$('aPoop'); if (b.style.display !== (show?'':'none')) b.style.display = show?'':'none';
   if (wantPoop===2 && me && !target){ const bz=1.24*SCALE, dx=(7.04+7.57)/2*SCALE; if (Math.hypot(me.x-dx, me.z-bz-0.45)<0.3){ wantPoop=3; goTo(dx, bz-0.4); } else wantPoop=false; return; }
@@ -1861,9 +1940,10 @@ addEventListener('keydown', e=>{
   if (document.activeElement===$('chatin') || document.activeElement===$('nameIn')){ if (e.key==='Escape') document.activeElement.blur(); return; }
   if (wbOpen){ const k=keyOf(e); if (k==='b' || e.key==='Escape') wbShow(false); return; }
   if (e.key==='Enter'){ e.preventDefault(); $('chatin').focus(); return; }
+  if (talkWho && /^[1-5]$/.test(e.key)){ talkPick(+e.key-1); return; } if (talkWho && e.key==='Escape'){ talkClose(); return; }
   if (e.code==='Space'){ e.preventDefault(); jump(); return; }
   const k=keyOf(e); if (MOVE_KEYS.has(k) && !e.repeat){ const now=performance.now(); if (lastMoveKey===k && now-lastMoveT<320) runKey=true; lastMoveKey=k; lastMoveT=now; } input.keys.add(k);
-  if ((k==='1' || k==='3') && !e.repeat) drinkOne(); if (k==='2') act('cheers'); if (k==='e') $('aSit').onclick(); if (k==='4' && !e.repeat) sayOut('줴줴이야'); if (k==='f') attack('punch'); if (k==='g') attack('kick'); if (k==='p') poop(); if (k==='c') drinkCondition(); if (k==='b') wbToggle(); if (k==='t') throwBottle(); if (k==='q') catLove('pet'); if (k==='l') lieToggle(); if (k==='r') catLove('churu');
+  if ((k==='1' || k==='3') && !e.repeat) drinkOne(); if (k==='2') act('cheers'); if (k==='e') $('aSit').onclick(); if (k==='4' && !e.repeat) sayOut('줴줴이야'); if (k==='f') attack('punch'); if (k==='g') attack('kick'); if (k==='p') poop(); if (k==='c') drinkCondition(); if (k==='b') wbToggle(); if (k==='t') throwBottle(); if (k==='q') catLove('pet'); if (k==='l') lieToggle(); if (k==='r') catLove('churu'); if (k==='x'){ talkWho?talkClose():talkOpen(); }
 });
 addEventListener('keyup', e=>{ input.keys.delete(keyOf(e)); if (![...input.keys].some(k=>MOVE_KEYS.has(k))) runKey=false; });
 addEventListener('blur', ()=>{ input.keys.clear(); runKey=false; });
@@ -1922,6 +2002,7 @@ function step(){
   let dt=Math.min(0.05, clock.getDelta()); const t=clock.elapsedTime; if (performance.now()<hitStopUntil) dt*=0.08;
   updatePoopBtn(); { const b=$('aWb'), sh=wbNear(); if (b.style.display!==(sh?'':'none')) b.style.display=sh?'':'none'; }
   { const onB=me && me.sit===BED.seat, sh=onB || bedNear(); const b=$('aLie'); if (b.style.display!==(sh?'':'none')) b.style.display=sh?'':'none'; const tx=onB?'일어나기':'눕기'; if ($('aLieT').textContent!==tx) $('aLieT').textContent=tx; }
+  updateTalkBtn();
   { const sh=catNear(); for (const id of ['aPet','aChur']){ const b=$(id); if (b.style.display!==(sh?'':'none')) b.style.display=sh?'':'none'; }
     const left=Math.ceil((churCd-performance.now())/1000), tx= left>0 ? `츄르 ${left}s` : '츄르 주기'; if ($('aChurT').textContent!==tx) $('aChurT').textContent=tx; }
   if (me){
