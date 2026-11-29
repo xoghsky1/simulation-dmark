@@ -28,31 +28,41 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 #topbtns{display:flex;gap:6px;pointer-events:auto}
 button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 button:active{transform:scale(.96)}
-#actions{right:calc(10px + env(safe-area-inset-right));bottom:calc(64px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,64px);gap:8px;pointer-events:auto}
-#actions button{height:64px;width:64px;padding:4px;border-radius:18px;font-size:12px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-#actions button span{font-size:24px}
-#actions button{position:relative}
 #actions button[data-key]::after{content:attr(data-key);position:absolute;top:3px;right:4px;font-size:9px;font-weight:700;line-height:1;padding:2px 4px;border-radius:5px;background:rgba(255,255,255,.18);color:#fff;opacity:.85}
 @media (hover:none){#actions button[data-key]::after{display:none}}
-#actions #aPoop{grid-column:span 2;width:auto;flex-direction:row;gap:6px;font-size:15px;font-weight:700;background:#7a4a1e;border-color:#c98b4a;color:#fff;animation:poopPulse 1.2s ease-in-out infinite}
 @keyframes poopPulse{50%{transform:scale(1.05)}}
+/* 액션 버튼: 오른손 전투 패드 + 상황별 버튼 + 🍶 술·말 메뉴 */
+#actions{right:calc(10px + env(safe-area-inset-right));bottom:calc(60px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+#actions button{position:relative;pointer-events:auto;touch-action:none}
+#actions button.press{transform:scale(.9);filter:brightness(1.35)}
+#ctxRow,#drinkRow{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:min(62vw,420px)}
+#drinkRow{display:none}#actions.open #drinkRow{display:flex}
+#actions .pill{height:42px;padding:0 13px 0 10px;border-radius:21px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:5px;white-space:nowrap}
+#actions .pill span{font-size:19px}#actions .pill b{font-weight:700}
+#drinkRow .pill{background:rgba(70,45,15,.85);border-color:rgba(255,200,120,.45)}
+#aTalk{background:rgba(25,70,110,.88)!important;border-color:#7fc4ff!important}
+#aPoop{background:#7a4a1e!important;border-color:#c98b4a!important;animation:poopPulse 1.2s ease-in-out infinite}
+@keyframes poopPulse{50%{transform:scale(1.06)}}
+#aWb{background:#2f5f8f!important;border-color:#7fb2e5!important}
+#pad{position:relative;width:204px;height:150px;flex:none}
+#pad .pb{position:absolute;padding:0;border-radius:50%;width:60px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1;font-size:10px}
+#pad .pb span{font-size:24px}#pad .pb small{font-size:10px;opacity:.9}
+#aPunch{right:0;bottom:0;width:80px!important;height:80px!important;background:rgba(150,30,30,.82)!important;border:2px solid rgba(255,120,110,.7)!important}#aPunch span{font-size:34px!important}
+#aKick{right:90px;bottom:2px}
+#aJump{right:8px;bottom:90px}
+#aThrow{right:74px;bottom:70px}#aThrow b{font-size:10px}
+#aMenu{right:156px;bottom:0;width:48px!important;height:48px!important}#aMenu span{font-size:20px!important}
+#actions.open #aMenu{background:rgba(150,95,20,.9);border-color:#ffcf5a}
+body.touch #pad{transform:scale(.92);transform-origin:100% 100%;margin:-12px 0 0 -16px}
 #joy{left:calc(16px + env(safe-area-inset-left));bottom:calc(70px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;pointer-events:auto;touch-action:none;display:none}
 #joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.4)}
 body.touch #joy{display:block}
-/* 폰: 버튼·HUD 조금씩 작게 (화면 덜 가리게) */
-body.touch #actions{grid-template-columns:repeat(2,50px);gap:6px;right:calc(8px + env(safe-area-inset-right));bottom:calc(58px + env(safe-area-inset-bottom))}
-body.touch #actions button{height:50px;width:50px;border-radius:14px;font-size:10px;padding:2px;gap:1px}
-body.touch #actions button span{font-size:19px}
-body.touch #actions #aPoop,body.touch #actions #aWb,body.touch #actions #aThrow{width:auto;height:42px;font-size:12px}
 body.touch #joy{width:104px;height:104px;left:calc(12px + env(safe-area-inset-left));bottom:calc(62px + env(safe-area-inset-bottom))}
 body.touch #joy i{width:44px;height:44px;margin:-22px 0 0 -22px}
 body.touch #info{padding:6px 10px;font-size:11.5px}
 body.touch #info b{font-size:12.5px}
 body.touch #topbtns button{padding:6px 9px;font-size:13px;border-radius:10px}
 body.touch #chatlog{bottom:calc(180px + env(safe-area-inset-bottom));font-size:12px}
-body.touch #actions #aThrow{flex-direction:row;gap:4px;white-space:nowrap;font-size:10.5px;overflow:hidden}
-body.touch #actions #aThrow>span{display:none}
-body.touch #aThrowBar{position:absolute;left:10px;right:10px;bottom:4px;width:auto;height:3px}
 #chatlog{left:10px;bottom:calc(64px + env(safe-area-inset-bottom));width:min(70vw,360px);display:flex;flex-direction:column;gap:4px;font-size:13px}
 body.touch #chatlog{bottom:calc(210px + env(safe-area-inset-bottom));width:min(58vw,360px)}
 #chatlog div{background:rgba(0,0,0,.45);padding:4px 9px;border-radius:10px;width:fit-content;max-width:100%;word-break:break-all;transition:opacity 1s}
@@ -92,12 +102,11 @@ body.touch #chatlog{bottom:calc(210px + env(safe-area-inset-bottom));width:min(5
 #wbBar .col{width:34px;min-width:34px;padding:0;border:3px solid rgba(255,255,255,.3)}
 #wbBar .on{outline:3px solid #ffd54a;outline-offset:1px}
 #wbInfo{color:#ddd;font-size:12px}
-#actions #aThrow{grid-column:span 2;width:auto}#aThrow b{font-weight:700}#aThrow.empty>span,#aThrow.empty>b{opacity:.5}
-#aThrowBar{display:block;width:100px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}#aThrowBar i{display:block;height:100%;width:0;background:#4cd964;transition:width .3s}
+#aThrow b{font-weight:700}#aThrow.empty>span,#aThrow.empty>b{opacity:.5}
+#aThrowBar{position:absolute;left:12px;right:12px;bottom:7px;display:block;height:4px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}#aThrowBar i{display:block;height:100%;width:0;background:#4cd964;transition:width .3s}
 #aThrow.charged{animation:charged .9s ease-out 2}@keyframes charged{0%{box-shadow:0 0 0 0 rgba(76,217,100,.9);transform:scale(1)}40%{transform:scale(1.18);background:#2e9d4a}100%{box-shadow:0 0 0 22px rgba(76,217,100,0);transform:scale(1)}}
 #chargePop{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%) scale(.6);z-index:12;pointer-events:none;opacity:0;background:rgba(20,60,30,.92);border:2px solid #4cd964;color:#fff;border-radius:18px;padding:12px 20px;text-align:center;font-weight:800;font-size:20px;transition:opacity .25s,transform .25s}
 #chargePop.show{opacity:1;transform:translate(-50%,-50%) scale(1)}#chargePop small{display:block;font-size:13px;font-weight:600;color:#c9ffd5;margin-top:4px}
-#actions #aWb{grid-column:span 2;width:auto;flex-direction:row;gap:6px;font-size:15px;font-weight:700;background:#2f5f8f;border-color:#7fb2e5;color:#fff}
 #rank b{display:block;margin-top:8px}
 #rank .rk{color:var(--muted)}
 #rankClose{padding:2px 8px}
@@ -117,6 +126,22 @@ body.touch #chatlog{bottom:calc(210px + env(safe-area-inset-bottom));width:min(5
 #chList{max-height:132px;overflow-y:auto;font-size:12px;line-height:1.55;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #chList div{display:flex;gap:6px;color:var(--text)}#chList i{font-style:normal;color:#ffcf5a;min-width:34px}#chList i,#chList u{white-space:nowrap;flex-shrink:0}#chList u{text-decoration:none;color:var(--muted);min-width:70px;font-variant-numeric:tabular-nums}
 #chList div:first-child{font-weight:700}
+/* 가로모드 폰 */
+@media (orientation:landscape) and (max-height:520px){
+  #actions{bottom:calc(8px + env(safe-area-inset-bottom));right:calc(10px + env(safe-area-inset-right));gap:6px}
+  #ctxRow,#drinkRow{max-width:46vw}
+  #actions .pill{height:38px;font-size:12px;padding:0 11px 0 9px}#actions .pill span{font-size:17px}
+  body.touch #joy{bottom:calc(16px + env(safe-area-inset-bottom));left:calc(20px + env(safe-area-inset-left));width:112px;height:112px}
+  #chatbar{left:calc(150px + env(safe-area-inset-left));right:calc(230px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));max-width:none}
+  #chatbar input{padding:6px 10px}#chatbar button{padding:6px 10px}
+  #chatlog,body.touch #chatlog{left:calc(12px + env(safe-area-inset-left));bottom:calc(140px + env(safe-area-inset-bottom));width:min(36vw,320px);max-height:32vh;overflow:hidden;justify-content:flex-end;font-size:11.5px}
+  #top{left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));top:calc(6px + env(safe-area-inset-top))}
+  #info{max-width:36vw}body.touch #info{font-size:11px;padding:5px 9px}
+  #talk{bottom:calc(10px + env(safe-area-inset-bottom));width:min(440px,calc(100vw - 400px));min-width:260px;max-height:calc(100vh - 70px);overflow:auto;padding:9px 12px}
+  #talkLine{font-size:14px;margin-bottom:6px}#talkOpts{display:grid;grid-template-columns:1fr 1fr}#talkOpts button{padding:7px 9px;font-size:13px}
+  #kfeed{top:calc(48px + env(safe-area-inset-top))}
+  #toast{top:22%}
+}
 </style>
 </head>
 <body>
@@ -153,21 +178,28 @@ body.touch #chatlog{bottom:calc(210px + env(safe-area-inset-bottom));width:min(5
 <div id="chatlog" class="hud"></div>
 <div id="joy" class="hud panel"><i></i></div>
 <div id="actions" class="hud">
-  <button id="aWb" style="display:none" data-key="B" title="단축키 B"><span>✍️</span>방명록 쓰기</button>
-  <button id="aTalk" style="display:none" data-key="X" title="단축키 X"><span>💬</span><b id="aTalkT">말걸기</b></button>
-  <button id="aPet" style="display:none" data-key="Q" title="단축키 Q"><span>🐱</span>쓰다듬기</button>
-  <button id="aChur" style="display:none" data-key="R" title="단축키 R"><span>🍥</span><b id="aChurT">츄르 주기</b></button>
-  <button id="aLie" style="display:none" data-key="L" title="단축키 L"><span>🛏️</span><b id="aLieT">눕기</b></button>
-  <button id="aPoop" style="display:none" data-key="P" title="단축키 P"><span>💩</span>똥싸기</button>
-  <button id="aShot" data-key="1" title="단축키 1"><span>🥃</span>원샷</button>
-  <button class="say" data-say="줴줴이야" data-key="4" title="단축키 4"><span>🗣️</span>줴줴이야</button>
-  <button id="aSit" data-key="E" title="단축키 E"><span>🪑</span>앉기</button>
-  <button id="aJump" data-key="SP" title="단축키 Space"><span>⬆️</span>점프</button>
-  <button id="aPunch" data-key="F" title="단축키 F"><span>👊</span>펀치</button>
-  <button id="aKick" data-key="G" title="단축키 G"><span>🦶</span>발차기</button>
-  <button id="aThrow" data-key="T" title="단축키 T"><span>🍾</span><b id="aThrowN">병날리기</b><i id="aThrowBar"><i></i></i></button>
-  <button id="aCheers" data-key="2" title="단축키 2"><span>🥂</span>짠!</button>
-  <button id="aCond" data-key="C" title="단축키 C"><span>🧃</span>컨디션</button>
+  <div id="ctxRow">
+  <button id="aWb" class="pill" style="display:none" data-key="B" title="단축키 B"><span>✍️</span>방명록 쓰기</button>
+  <button id="aTalk" class="pill" style="display:none" data-key="X" title="단축키 X"><span>💬</span><b id="aTalkT">말걸기</b></button>
+  <button id="aPet" class="pill" style="display:none" data-key="Q" title="단축키 Q"><span>🐱</span>쓰다듬기</button>
+  <button id="aChur" class="pill" style="display:none" data-key="R" title="단축키 R"><span>🍥</span><b id="aChurT">츄르 주기</b></button>
+  <button id="aLie" class="pill" style="display:none" data-key="L" title="단축키 L"><span>🛏️</span><b id="aLieT">눕기</b></button>
+  <button id="aPoop" class="pill" style="display:none" data-key="P" title="단축키 P"><span>💩</span>똥싸기</button>
+  <button id="aSit" class="pill" style="display:none" data-key="E" title="단축키 E"><span>🪑</span>앉기</button>
+  </div>
+  <div id="drinkRow">
+  <button id="aShot" class="pill" data-key="1" title="단축키 1"><span>🥃</span>원샷</button>
+  <button id="aCheers" class="pill" data-key="2" title="단축키 2"><span>🥂</span>짠!</button>
+  <button class="say pill" data-say="줴줴이야" data-key="4" title="단축키 4"><span>🗣️</span>줴줴이야</button>
+  <button id="aCond" class="pill" data-key="C" title="단축키 C"><span>🧃</span>컨디션</button>
+  </div>
+  <div id="pad">
+  <button id="aMenu" class="pb" title="술·말 메뉴"><span>🍶</span><small>술·말</small></button>
+  <button id="aThrow" class="pb" data-key="T" title="단축키 T"><span>🍾</span><b id="aThrowN">0병</b><i id="aThrowBar"><i></i></i></button>
+  <button id="aJump" class="pb" data-key="SP" title="단축키 Space"><span>⬆️</span><small>점프</small></button>
+  <button id="aKick" class="pb" data-key="G" title="단축키 G"><span>🦶</span><small>발차기</small></button>
+  <button id="aPunch" class="pb" data-key="F" title="단축키 F"><span>👊</span><small>펀치</small></button>
+  </div>
 </div>
 <form id="chatbar" class="hud" autocomplete="off">
   <input id="chatin" maxlength="120" placeholder="메시지 (Enter)" enterkeyhint="send">
@@ -196,6 +228,7 @@ body.touch #chatlog{bottom:calc(210px + env(safe-area-inset-bottom));width:min(5
 <script>
 // 주요 업데이트 (최신이 위). 배포할 때마다 맨 위에 한 줄 추가 + 버전 올리기
 window.CHANGELOG = [
+  ['1.40','11/29 21:10','📱 버튼 정리 (전투 패드 + 상황별 버튼 + 🍶 술·말 메뉴), 이동 중 버튼 동시 터치, 가로모드 최적화'],
   ['1.39','11/29 20:40','🚗 차에 치이면 바로 KO 대신 HP 50 깎임 (두 번 치이면 KO)'],
   ['1.38','11/29 20:30','🏮 다이소 옆 이자카야 하나모트 (몇 분이세요? → 우리 자리 안내, 옆 테이블 여자 2·4명/커플/회식 손님, 알바생) · 🛗 엘리베이터 탑승 연출 · 💬 캐릭터 근처에서 말걸기 (X), 시비 걸면 덤빔'],
   ['1.37','11/29 16:20','🗺 바깥 거리를 실제 지도대로 (디마크 A/B동·KFC·당산원치과·13/12번 출구·골목·하나마토·다이소·올리브영·2호선 당산역) · 🚗 달리는 차, 치이면 사망 · 🧍 아저씨/아가씨/학생/할머니/강아지 행인, 때리면 반격 · 🚪 현관 → 22층 복도 → 🛗 엘리베이터 → 1층 · 🏢 난간 근처에서 점프만 해도 떨어짐'],
@@ -243,13 +276,13 @@ window.CHANGELOG = [
 (function(){ var pd=function(e){ e.preventDefault(); };
   ['gesturestart','gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t, pd, { passive:false }); });
   document.addEventListener('touchmove', function(e){ if (e.touches && e.touches.length>1 && !(e.target.closest && e.target.closest('#c'))) e.preventDefault(); if (e.scale && e.scale!==1) e.preventDefault(); }, { passive:false });
-  var last=0; document.addEventListener('touchend', function(e){ var now=Date.now(); var t=e.target; if (now-last<350 && !(t.closest && t.closest('input,textarea'))){ e.preventDefault(); if (t.closest){ var b=t.closest('button'); if (b) b.click(); } } last=now; }, { passive:false });
+  var last=0; document.addEventListener('touchend', function(e){ var now=Date.now(); var t=e.target; if (t.closest && t.closest('#actions,#joy')) return; if (now-last<350 && !(t.closest && t.closest('input,textarea'))){ e.preventDefault(); if (t.closest){ var b=t.closest('button'); if (b) b.click(); } } last=now; }, { passive:false });
   document.addEventListener('dblclick', pd, { passive:false });
 })();
 </script>
 <script>
 // 옛 버전이 캐시에 남아 친구끼리 안 보이는 일 방지: 새 버전이 올라오면 자동 새로고침
-window.APP_VER='v20261129d';
+window.APP_VER='v20261129e';
 setInterval(function(){
   fetch(location.pathname+'?ver='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
     var m=t.match(/APP_VER='([^']+)'/); if(m&&m[1]!==window.APP_VER) location.reload();
@@ -601,7 +634,7 @@ function updateStreet(dt){ const o=me ? zoneOf(me.z) : 'house'; if (o!==wasOut){
   if (me && !me.dead && !(me.fallT>0) && o==='street' && me.z>207.6 && me.z<224.9){
     if (performance.now()>carImmune) for (const c of ROAD_CARS){ if (Math.abs(me.x-c.x)<2.35+R && Math.abs(me.z-c.z)<0.95+R){ hitByCar(c); break; } } }
 }
-let carImmune=0;
+let carImmune=0; let drinkOpen=false, wasAtTable=false;
 // 차에 치이면 HP 50 깎임 (최대 HP의 50%) · 0 되면 KO. 같은 차에 연속으로 안 맞게 1.5초 무적
 function hitByCar(c){ const ux=c.dir, uz=(me.z>c.z?1:-1)*0.6; carImmune=performance.now()+1500; target=null; thump(true); crack(); shake=Math.max(shake,1.0); spawnBlood(me.x,1.0,me.z,ux,uz,30); me.kvx=ux*14; me.kvz=uz*9;
   if (navigator.vibrate) try{ navigator.vibrate([200,60,200]); }catch{}
@@ -1915,8 +1948,8 @@ const throwKey=()=>'dm_thrown_'+new Date().toDateString();
 let thrown = parseInt(store.get(throwKey())||'0',10) || 0, throwReady=0;
 const bottlesLeft = () => me ? Math.max(0, Math.floor(me.drinks/EMPTY_BOTTLES_PER) - thrown) : 0;
 let lastEarned=-1, chargeT=0;
-function updateThrowBtn(){ if (!me) return; const n=bottlesLeft(), b=$('aThrow'), prog=me.drinks%EMPTY_BOTTLES_PER, t=`병날리기 (${n}병 · ${prog}/${EMPTY_BOTTLES_PER})`;
-  if ($('aThrowN').textContent!==t){ $('aThrowN').textContent=t; b.classList.toggle('empty', n<=0); $('aThrowBar').firstChild.style.width=(prog/EMPTY_BOTTLES_PER*100)+'%'; }
+function updateThrowBtn(){ if (!me) return; const n=bottlesLeft(), b=$('aThrow'), prog=me.drinks%EMPTY_BOTTLES_PER, t=`${n}병`; b.title=`병날리기 (${n}병 · 충전 ${prog}/${EMPTY_BOTTLES_PER}) · 단축키 T`;
+  if (b.dataset.k!==t+prog){ b.dataset.k=t+prog; $('aThrowN').textContent=t; b.classList.toggle('empty', n<=0); $('aThrowBar').firstChild.style.width=(prog/EMPTY_BOTTLES_PER*100)+'%'; }
   const earned=Math.floor(me.drinks/EMPTY_BOTTLES_PER); if (lastEarned>=0 && earned>lastEarned){ chargePop(n); } lastEarned=earned; }
 function chargePop(n){ const p=$('chargePop'); p.innerHTML=`🍾 소주병 충전 완료!<small>던질 병 ${n}개 · T 키 / 🍾 버튼으로 던지기</small>`; p.classList.add('show'); clearTimeout(chargeT); chargeT=setTimeout(()=>p.classList.remove('show'), 2200);
   const b=$('aThrow'); b.classList.remove('charged'); void b.offsetWidth; b.classList.add('charged'); me.pop('🍾 +1','#4cd964',true,1.9);
@@ -2012,6 +2045,13 @@ function landOnStreet(){ if (!me || !(me.fallT>0)) return; me.fallT=0; me.dead=f
 function jump(){ if (!me || me.dead || me.jump>0) return; if (me.sit>=0) standUp(); me.jump=0.6; send('act',{type:'jump'});
   const fd=railNear(me.x,me.z); if (fd) setTimeout(()=>{ if (me.jump>0 && !me.dead && railNear(me.x,me.z)) fallOff(fd); }, 180); }
 $('aJump').onclick=()=>jump();
+$('aMenu').onclick=()=>{ drinkOpen=!$('actions').classList.contains('open'); $('actions').classList.toggle('open', drinkOpen); };
+// 멀티터치: 조이스틱을 누르고 있는 동안에도 버튼이 바로 눌리게, click 대신 pointerdown에서 실행 (뒤따르는 click은 무시)
+{ const A=$('actions'); let lastB=null, lastT=0;
+  A.addEventListener('pointerdown', e=>{ const b=e.target.closest('button'); if (!b || !A.contains(b) || !b.onclick) return; e.preventDefault(); lastB=b; lastT=performance.now();
+    b.classList.add('press'); setTimeout(()=>b.classList.remove('press'),140); audio(); b.onclick(e); });
+  A.addEventListener('click', e=>{ const b=e.target.closest('button'); if (b && b===lastB && performance.now()-lastT<900){ e.stopPropagation(); e.preventDefault(); } }, true);
+}
 $('aPunch').onclick=()=>attack('punch'); $('aKick').onclick=()=>attack('kick');
 $('aSit').onclick=()=>{ if (!me || me.dead) return; if (me.sit>=0){ standUp(); } else { const i=nearestFreeSeat(me.x,me.z); if (i<0) toast('빈 자리가 없어요'); else sitAt(i); } };
 
@@ -2117,6 +2157,10 @@ function step(){
   updatePoopBtn(); { const b=$('aWb'), sh=wbNear(); if (b.style.display!==(sh?'':'none')) b.style.display=sh?'':'none'; }
   { const onB=me && me.sit===BED.seat, sh=onB || bedNear(); const b=$('aLie'); if (b.style.display!==(sh?'':'none')) b.style.display=sh?'':'none'; const tx=onB?'일어나기':'눕기'; if ($('aLieT').textContent!==tx) $('aLieT').textContent=tx; }
   updateTalkBtn();
+  { const sitting=!!me && me.sit>=0; let sh=false;
+    if (me && !me.dead && !elevRide){ if (sitting) sh=me.sit!==BED.seat && me.sit!==TOILET.seat; else { const i=nearestFreeSeat(me.x,me.z); sh=i>=0 && Math.hypot(seats[i].x-me.x, seats[i].z-me.z)<3.2; } }
+    const b=$('aSit'); if (b.style.display!==(sh?'':'none')) b.style.display=sh?'':'none';
+    const atTable=sitting && me.sit!==BED.seat && me.sit!==TOILET.seat; if (atTable!==wasAtTable){ wasAtTable=atTable; drinkOpen=atTable; $('actions').classList.toggle('open', drinkOpen); } }
   { const sh=catNear(); for (const id of ['aPet','aChur']){ const b=$(id); if (b.style.display!==(sh?'':'none')) b.style.display=sh?'':'none'; }
     const left=Math.ceil((churCd-performance.now())/1000), tx= left>0 ? `츄르 ${left}s` : '츄르 주기'; if ($('aChurT').textContent!==tx) $('aChurT').textContent=tx; }
   if (me){
