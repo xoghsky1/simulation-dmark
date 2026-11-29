@@ -190,6 +190,7 @@ body.touch #chatlog{bottom:calc(210px + env(safe-area-inset-bottom));width:min(5
 <script>
 // 주요 업데이트 (최신이 위). 배포할 때마다 맨 위에 한 줄 추가 + 버전 올리기
 window.CHANGELOG = [
+  ['1.37','11/29 15:40','🚪 현관문 열고 나가면 22층 복도 · 🛗 엘리베이터 타면 1층 양평로 (거리 입구로 들어오면 다시 22층) · 🏢 베란다 난간 근처에서 점프만 해도 떨어지게'],
   ['1.36','11/29 13:40','🏢 베란다 난간 쪽으로 점프하면 22층에서 뚝 → 당산역 13번 출구 앞 양평로에 착지 (디마크당산 입구로 들어가면 집으로) · 🥊 한마바키 고무고무 펀치 삭제'],
   ['1.35','11/27 21:23','📱 폰에서 버튼·조이스틱·상단바 크기 줄임'],
   ['1.34','11/27 16:57','🏆 명예의 전당 매주 월요일 0시 초기화 (이번 주 기록만 표시)'],
@@ -240,7 +241,7 @@ window.CHANGELOG = [
 </script>
 <script>
 // 옛 버전이 캐시에 남아 친구끼리 안 보이는 일 방지: 새 버전이 올라오면 자동 새로고침
-window.APP_VER='v20261129a';
+window.APP_VER='v20261129b';
 setInterval(function(){
   fetch(location.pathname+'?ver='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
     var m=t.match(/APP_VER='([^']+)'/); if(m&&m[1]!==window.APP_VER) location.reload();
@@ -450,7 +451,7 @@ for (const [x1,z1,x2,z2,y0,y1] of HOUSE.windows){
 let camSnap = false;
 const STREET = { x0:-30, x1:40, z0:200, z1:229, door:0, land:[5,203.6] };
 function isOut(z){ return z>150; }
-function wclamp(x,z){ return isOut(z) ? [clamp(x,STREET.x0,STREET.x1), clamp(z,STREET.z0,STREET.z1)] : [clamp(x,0,HOUSE.W), clamp(z,0,HOUSE.D)]; }
+function wclamp(x,z){ return isOut(z) ? [clamp(x,STREET.x0,STREET.x1), clamp(z,STREET.z0,STREET.z1)] : z<-100 ? [clamp(x,HALL.x0,HALL.x1), clamp(z,HALL.z0,HALL.z1)] : [clamp(x,0,HOUSE.W), clamp(z,0,HOUSE.D)]; }
 const streetCol = [];
 {
   const SG=new THREE.Group(); scene.add(SG);
@@ -537,8 +538,52 @@ const streetCol = [];
     sign('KFC','#c8102e','#ffffff', 3,1, -6,4.5,235.45, Math.PI, 512,170); sign('다이소','#d6001c','#ffffff', 3.4,1, 14,4.5,235.45, Math.PI, 512,150); }
   window.__street = SG;
 }
-let wasOut=false;
-function updateStreet(){ const o=!!(me && isOut(me.z)); if (o!==wasOut){ wasOut=o; $('where').textContent = o ? '🚕 당산역 13번 출구 앞 · 양평로' : '🍶 디마크 당산 · 거실'; } const tr=window.__street && window.__street.userData.train; if (!tr) return; const p=(Date.now()%38000)/38000; tr.position.z = 120 + p*200; }
+let wasOut='house';
+function updateStreet(){ const o=me ? zoneOf(me.z) : 'house'; if (o!==wasOut){ wasOut=o; $('where').textContent = o==='street' ? '🚕 당산역 13번 출구 앞 · 양평로' : o==='hall' ? '🚪 디마크당산 22층 복도' : '🍶 디마크 당산 · 거실'; } const tr=window.__street && window.__street.userData.train; if (!tr) return; const p=(Date.now()%38000)/38000; tr.position.z = 120 + p*200; }
+
+/* ---------------- 22층 복도: 현관문 밖 → 복도 → 엘리베이터 타면 1층 거리로 ---------------- */
+const HALL = { x0:0, x1:22, z0:-152, z1:-147.6, H:2.6, home:18, elev:4 };
+function zoneOf(z){ return z>150 ? 'street' : z<-100 ? 'hall' : 'house'; }
+{
+  const HG=new THREE.Group(); scene.add(HG);
+  const tx=(txt,bg,fg,W=512,H=128)=>canvasTex(W,H,g=>{ g.fillStyle=bg; g.fillRect(0,0,W,H); g.fillStyle=fg; g.font=`bold ${Math.round(H*0.6)}px sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(txt,W/2,H/2+2); });
+  const B=(w,h,d,m,x,y,z)=>{ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), typeof m==='string'?mat(m):m); o.position.set(x,y,z); HG.add(o); return o; };
+  const P=(w,h,map,x,y,z,ry=0)=>{ const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshBasicMaterial({map})); o.position.set(x,y,z); o.rotation.y=ry; HG.add(o); return o; };
+  const L=HALL.x1-HALL.x0, D=HALL.z1-HALL.z0, cx=(HALL.x0+HALL.x1)/2, cz=(HALL.z0+HALL.z1)/2;
+  const ft=tileTex('#d9d4cc','#bdb6ab',4); ft.repeat.set(L/1.2, D/1.2);
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(L,D), mat('#ffffff',{map:ft})); fl.rotation.x=-Math.PI/2; fl.position.set(cx,0,cz); fl.userData.floor=true; HG.add(fl); floorMeshes.push(fl);
+  const ce=new THREE.Mesh(new THREE.PlaneGeometry(L,D), mat('#f4f2ee')); ce.rotation.x=Math.PI/2; ce.position.set(cx,HALL.H,cz); HG.add(ce);
+  for (let x=2;x<L;x+=4) B(1.2,0.03,0.5, new THREE.MeshBasicMaterial({color:'#fffbea'}), x,HALL.H-0.02,cz);
+  const wm=mat('#e4e0d8'); wallMeshes.push(B(L,HALL.H,0.1,wm,cx,HALL.H/2,HALL.z0-0.05), B(L,HALL.H,0.1,wm,cx,HALL.H/2,HALL.z1+0.05), B(0.1,HALL.H,D,wm,HALL.x1+0.05,HALL.H/2,cz));
+  B(L,0.1,0.02,'#8d8379',cx,0.05,HALL.z0+0.01); B(L,0.1,0.02,'#8d8379',cx,0.05,HALL.z1-0.01);
+  // 끝 창문 (야경)
+  { const t=cityTex.clone(); t.needsUpdate=true; t.repeat.set(0.4,1); P(D-0.6,1.5,t,HALL.x0+0.01,1.45,cz,Math.PI/2); wallMeshes.push(B(0.1,HALL.H,D,new THREE.MeshLambertMaterial({color:'#e4e0d8',transparent:true,opacity:0,depthWrite:false}),HALL.x0-0.05,HALL.H/2,cz)); }
+  // 세대 문들 (북쪽 벽) — 창주네는 맨 오른쪽
+  const doorAt=(x,label,ours)=>{ B(1.05,2.1,0.08, mat(ours?'#5a4636':'#6b625a'), x,1.05,HALL.z0+0.04); B(0.05,0.04,0.16,'#ccc',x+0.38,1.0,HALL.z0+0.1); P(0.5,0.18,tx(label,'#2c2c2c','#f2f2f2'),x,2.3,HALL.z0+0.09);
+    if (ours){ P(1.0,0.26,tx('🍶 창주네 (들어가기)','rgba(0,0,0,0.6)','#ffd98a',768,128),x,1.6,HALL.z0+0.1); const gl=new THREE.Mesh(new THREE.CircleGeometry(0.75,24), new THREE.MeshBasicMaterial({color:'#ffd98a',transparent:true,opacity:0.2,depthWrite:false})); gl.rotation.x=-Math.PI/2; gl.position.set(x,0.01,HALL.z0+0.7); HG.add(gl); } };
+  doorAt(HALL.home,'2207',true); doorAt(14,'2206'); doorAt(10,'2205'); doorAt(6.5,'2204');
+  // 엘리베이터 (남쪽 벽)
+  { const ex=HALL.elev, z=HALL.z1-0.05; B(1.7,2.3,0.06,'#8f949a',ex,1.15,z); const steel=new THREE.MeshPhongMaterial({color:'#c9ced4',shininess:90,specular:'#ffffff'});
+    B(0.72,2.1,0.05,steel,ex-0.37,1.05,z-0.04); B(0.72,2.1,0.05,steel,ex+0.37,1.05,z-0.04);
+    P(0.5,0.22,tx('▼ 22','#111','#ff5a3c',256,112),ex,2.45,z-0.07,Math.PI); B(0.12,0.3,0.03,'#333',ex+1.05,1.15,z-0.02); B(0.06,0.06,0.03,new THREE.MeshBasicMaterial({color:'#ffd27a'}),ex+1.05,1.07,z-0.04);
+    P(1.3,0.26,tx('🛗 엘리베이터 → 1층 (양평로)','rgba(0,0,0,0.65)','#9fe8ff',768,128),ex,1.75,z-0.08,Math.PI);
+    const gl=new THREE.Mesh(new THREE.CircleGeometry(0.85,24), new THREE.MeshBasicMaterial({color:'#9fe8ff',transparent:true,opacity:0.2,depthWrite:false})); gl.rotation.x=-Math.PI/2; gl.position.set(ex,0.01,z-0.75); HG.add(gl);
+    P(0.8,0.3,tx('22F','#2c2c2c','#ffffff',256,96),ex-2.2,1.9,z-0.01,Math.PI); }
+  { const pl=B(0.5,0.9,0.4,'#7c5a3e',1.2,0.45,HALL.z1-0.4); const c=new THREE.Mesh(new THREE.SphereGeometry(0.35,10,8), mat('#3d7a46')); c.position.set(1.2,1.1,HALL.z1-0.4); HG.add(c); }
+}
+function goZone(where){ if (!me) return; target=null; camSnap=true;
+  if (where==='hall'){ me.x=HALL.home+(Math.random()-.5)*0.4; me.z=HALL.z0+0.9; me.ry=0; toast('🚪 22층 복도'); }
+  else if (where==='hallElev'){ me.x=HALL.elev+(Math.random()-.5)*0.4; me.z=HALL.z1-0.95; me.ry=Math.PI; toast('🛗 띵! 22층'); me.pop('22층 도착','#9fe8ff'); }
+  else if (where==='house'){ me.x=HOUSE.spawn.x; me.z=HOUSE.spawn.z; me.ry=HOUSE.spawn.ry; toast('🏠 집 도착'); }
+  else if (where==='street'){ me.x=STREET.door+(Math.random()-.5)*0.8; me.z=STREET.z0+2.0; me.ry=0; toast('🛗 띵! 1층 · 양평로'); me.pop('1층 도착','#9fe8ff'); }
+  camYaw=me.ry+Math.PI; sendMove(true); }
+// 현관문 / 복도 세대문 / 엘리베이터 / 거리 입구 판정 (매 프레임)
+let elevRide=0;
+function checkPortals(){ if (!me || me.dead || me.sit>=0 || elevRide) return; const z=zoneOf(me.z);
+  if (z==='house'){ if (me.x>HOUSE.W-0.42 && Math.abs(me.z-2.85*SCALE)<0.55) goZone('hall'); }
+  else if (z==='hall'){ if (Math.abs(me.x-HALL.home)<0.6 && me.z<HALL.z0+0.42) goZone('house');
+    else if (Math.abs(me.x-HALL.elev)<0.75 && me.z>HALL.z1-0.42){ elevRide=1; toast('🛗 1층으로 내려가는 중…'); me.pop('▼','#9fe8ff'); setTimeout(()=>{ elevRide=0; goZone('street'); }, 1200); } }
+  else if (z==='street'){ if (Math.abs(me.x-STREET.door)<1.3 && me.z<STREET.z0+0.75){ elevRide=1; toast('🛗 22층으로 올라가는 중…'); setTimeout(()=>{ elevRide=0; goZone('hallElev'); }, 1200); } } }
 
 /* 가구 */
 const seatMeshes = [];
@@ -934,8 +979,8 @@ function updateEmpties(total){
 /* ---------------- 충돌 ---------------- */
 const R = 0.22;
 function collide(x,z){
-  const out=isOut(z), cols=out?streetCol:colliders;
-  if (out){ x=clamp(x, STREET.x0+R, STREET.x1-R); z=clamp(z, STREET.z0+R, STREET.z1-R); } else { x = clamp(x, R, HOUSE.W-R); z = clamp(z, R, HOUSE.D-R); }
+  const zn=zoneOf(z), out=zn==='street', cols=out?streetCol:zn==='hall'?[]:colliders;
+  if (out){ x=clamp(x, STREET.x0+R, STREET.x1-R); z=clamp(z, STREET.z0+R, STREET.z1-R); } else if (zn==='hall'){ x=clamp(x, HALL.x0+R, HALL.x1-R); z=clamp(z, HALL.z0+R, HALL.z1-R); } else { x = clamp(x, R, HOUSE.W-R); z = clamp(z, R, HOUSE.D-R); }
   for (let k=0;k<2;k++) for (const b of cols){
     const cx=clamp(x,b.x0,b.x1), cz=clamp(z,b.z0,b.z1); const dx=x-cx, dz=z-cz; const d2=dx*dx+dz*dz;
     if (d2 < R*R){ if (d2>1e-9){ const d=Math.sqrt(d2); x=cx+dx/d*R; z=cz+dz/d*R; }
@@ -1221,7 +1266,7 @@ const CAT = (()=>{
     gn.gain.setValueAtTime(0.0001,t); gn.gain.exponentialRampToValueAtTime(0.25,t+0.06); gn.gain.exponentialRampToValueAtTime(0.0001,t+0.6); o.connect(f).connect(gn).connect(a.destination); o.start(t); o.stop(t+0.65); }
   const LINES=['야옹~','냐앙 🐾','미야오','골골골… 😺','츄르 없냥?'];
   function leader(){ const top=board && board.catLove && board.catLove[0]; if (!top) return null; const n=String(top.name); leaderName=n;
-    if (me && me.name===n && !me.dead && !isOut(me.z)) return me; for (const o of others.values()) if (o.av && o.av.name===n && !o.av.dead && !isOut(o.av.z)) return o.av; return null; }
+    if (me && me.name===n && !me.dead && zoneOf(me.z)==='house') return me; for (const o of others.values()) if (o.av && o.av.name===n && !o.av.dead && zoneOf(o.av.z)==='house') return o.av; return null; }
   function react(kind, who){ happyT=2.5; say(kind==='churu' ? '냠냠냠… 💕 츄르 최고냥' : ['골골골… 💕','냐아앙 😻','더 쓰다듬어라냥'][Math.floor(Math.random()*3)]); meowSound();
     if (who && cx!=null){ const want=Math.atan2(who.x-cx, who.z-cz); ry=want; } }
   function update(dt, t){
@@ -1581,17 +1626,18 @@ function respawn(){
 const RAIL_X=0, RAIL_Z=8.11*SCALE, DECK_X1=2.64*SCALE, DECK_Z0=5.57*SCALE;
 function railOut(x,z,vx,vz){ if (x>DECK_X1 || z<DECK_Z0) return null; const e=R+0.12;
   if (vx<-0.3 && x<RAIL_X+e) return [-1,0]; if (vz>0.3 && z>RAIL_Z-e) return [0,1]; return null; }
+// 난간 가까이(약 1m)에서 점프하면 방향 상관없이 가까운 난간 쪽으로 넘어감
+function railNear(x,z){ if (x>DECK_X1 || z<DECK_Z0) return null; const dl=x-RAIL_X, db=RAIL_Z-z, NEAR=1.0; if (Math.min(dl,db)>NEAR) return null; return dl<db ? [-1,0] : [0,1]; }
 function fallOff(dir){ if (!me || me.dead || me.fallT>0) return; if (me.sit>=0) standUp(); target=null; me.dead=true; me.jump=0; me.fallDir=dir; me.fallT=0.001;
   send('act',{ type:'fall', x:+me.x.toFixed(2), z:+me.z.toFixed(2), dx:dir[0], dz:dir[1] }); sendMove(true); doActEffect(me,'fall',null,true); shake=Math.max(shake,0.4);
   if (navigator.vibrate) try{ navigator.vibrate([60,40,200]); }catch{}
   setTimeout(landOnStreet, 1900); }
 function landOnStreet(){ if (!me || !(me.fallT>0)) return; me.fallT=0; me.dead=false; me.jump=0; target=null;
   me.x=STREET.land[0]+(Math.random()-.5)*2.5; me.z=STREET.land[1]+(Math.random()-.5)*0.8; me.ry=0; camYaw=me.ry+Math.PI; camPitch=0.3; camSnap=true;
-  thump(true); shake=Math.max(shake,0.9); toast('쿵!! 22층에서 떨어졌는데 멀쩡…? 😵'); sys('🏢 당산역 13번 출구 앞 양평로에 떨어졌어요. 디마크당산 입구로 걸어 들어가면 집으로 올라가요');
+  thump(true); shake=Math.max(shake,0.9); toast('쿵!! 22층에서 떨어졌는데 멀쩡…? 😵'); sys('🏢 당산역 13번 출구 앞 양평로에 떨어졌어요. 디마크당산 입구로 들어가면 엘리베이터 타고 22층 복도로 가요');
   send('act',{ type:'land', x:+me.x.toFixed(2), z:+me.z.toFixed(2) }); doActEffect(me,'land',null,true); sendMove(true); updateHUD(); }
-// 거리 → 디마크당산 입구로 들어가면 엘리베이터 타고 22층 현관으로
-function checkHomeDoor(){ if (!me || me.dead || !isOut(me.z)) return; if (Math.abs(me.x-STREET.door)<1.3 && me.z<STREET.z0+0.75){ me.x=HOUSE.spawn.x; me.z=HOUSE.spawn.z; me.ry=HOUSE.spawn.ry; camYaw=me.ry+Math.PI; camSnap=true; target=null; toast('🛗 엘리베이터 타고 22층으로…'); me.pop('집 도착 🏠','#9fe8ff'); sendMove(true); } }
-function jump(){ if (!me || me.dead || me.jump>0) return; if (me.sit>=0) standUp(); me.jump=0.6; send('act',{type:'jump'}); }
+function jump(){ if (!me || me.dead || me.jump>0) return; if (me.sit>=0) standUp(); me.jump=0.6; send('act',{type:'jump'});
+  const fd=railNear(me.x,me.z); if (fd) setTimeout(()=>{ if (me.jump>0 && !me.dead && railNear(me.x,me.z)) fallOff(fd); }, 180); }
 $('aJump').onclick=()=>jump();
 $('aPunch').onclick=()=>attack('punch'); $('aKick').onclick=()=>attack('kick');
 $('aSit').onclick=()=>{ if (!me || me.dead) return; if (me.sit>=0){ standUp(); } else { const i=nearestFreeSeat(me.x,me.z); if (i<0) toast('빈 자리가 없어요'); else sitAt(i); } };
@@ -1715,7 +1761,7 @@ function step(){
       if (d<0.06 || (d<0.35 && target.seat>=0)){ if (target.seat>=0){ const s=seats[target.seat]; if (!seatTakenBy(target.seat)){ me.sit=target.seat; me.x=s.x; me.z=s.z; me.ry=s.ry; camYaw=s.ry+Math.PI; camPitch=Math.max(camPitch,0.5); target=null; } else { const j=nearestFreeSeat(me.x,me.z); target = j>=0 ? {x:seats[j].x,z:seats[j].z,seat:j} : null; if (j<0) toast('빈 자리가 없어요'); } } else target=null; sendMove(true); updateHUD(); }
       else { const sp=Math.min(SPEED, d/dt); vx=dx/d*sp; vz=dz/d*sp; } }
     if (me.buff){ vx*=1.5; vz*=1.5; }
-    if ((vx||vz) && me.jump>0 && me.jump<0.5){ const fd=railOut(me.x,me.z,vx,vz); if (fd){ fallOff(fd); vx=vz=0; } }
+    if ((vx||vz) && me.jump>0 && me.jump<0.55){ const fd=railOut(me.x,me.z,vx,vz); if (fd){ fallOff(fd); vx=vz=0; } }
     if (vx||vz){ const sx=target&&target.seat>=0; const nx=me.x+vx*dt, nz=me.z+vz*dt;
       if (sx && Math.hypot(target.x-me.x,target.z-me.z)<0.6){ me.x=nx; me.z=nz; } else { const px=me.x, pz=me.z; [me.x,me.z]=collide(nx,nz); if (target){ if (Math.hypot(me.x-px,me.z-pz) < Math.hypot(vx,vz)*dt*0.25) stuckT+=dt; else stuckT=Math.max(0,stuckT-dt); if (stuckT>0.8){ stuckT=0; if (target.seat>=0){ const s=seats[target.seat]; me.x=s.x; me.z=s.z; } else target=null; } } }
       me.ry=Math.atan2(vx,vz); }
@@ -1723,7 +1769,7 @@ function step(){
     if (me.moving) sendMove(false); else if (wasMoving) sendMove(true);
     wasMoving = me.moving;
     if (Math.abs(me.kvx)+Math.abs(me.kvz)>0.02){ [me.x,me.z]=collide(me.x+me.kvx*dt, me.z+me.kvz*dt); }
-    me.tick(dt,t); checkHomeDoor();
+    me.tick(dt,t); checkPortals();
   }
   for (const o of others.values()){
     const av=o.av;
@@ -1747,7 +1793,7 @@ function step(){
     const wob = 0; // 화면 흔들림은 취한 정도(bac)로만 → drunkK()
     const dir=new THREE.Vector3(Math.sin(camYaw)*Math.cos(camPitch), Math.sin(camPitch), Math.cos(camYaw)*Math.cos(camPitch));
     let dist=camDist; camRay.set(camTarget, dir); camRay.far=camDist; const hit=camRay.intersectObjects(wallMeshes,false)[0]; if (hit) dist=Math.max(0.05, hit.distance-0.18); me.g.visible = dist > 0.8;
-    let pos=camTarget.clone().addScaledVector(dir,dist); if (!isOut(me.z) && pos.y>HOUSE.H-0.12){ pos.y=HOUSE.H-0.12; }
+    let pos=camTarget.clone().addScaledVector(dir,dist); { const zn=zoneOf(me.z); if (zn!=='street'){ const cH=(zn==='hall'?HALL.H:HOUSE.H)-0.12; if (pos.y>cH) pos.y=cH; } }
     if (me.sit===BED.seat || (me.dead && onBed(me.x,me.z))){ camTarget.set((BED.x0+BED.x1)/2, 0.5, (BED.z0+BED.z1)/2); pos=new THREE.Vector3(BED.x1+1.25, 2.25, BED.z0-1.0); me.g.visible=true; } // 침대에 누우면 침대 전체가 보이는 구도
     if (me.fallT>0){ const fx=me.x+me.fallDir[0]*1.0, fz=me.z+me.fallDir[1]*1.0; camTarget.set(fx, Math.max(-2.7, me.fallY+0.8), fz); pos=new THREE.Vector3(me.x-me.fallDir[0]*0.9, 2.1, me.z-me.fallDir[1]*0.9); me.g.visible=me.fallY>-2.9; }
     camera.position.lerp(pos, camSnap ? 1 : Math.min(1, dt*12)); camSnap=false; { const k=drunkK(); if (k>0){ camera.position.x += Math.sin(t*1.1)*k*0.25; camera.position.y += Math.sin(t*1.7)*k*0.1; camera.position.z += Math.cos(t*0.9)*k*0.25; } camera.lookAt(camTarget.x, camTarget.y-0.1, camTarget.z); camera.rotation.z += wob + (k>0 ? Math.sin(t*0.8)*k*0.16 : 0);
