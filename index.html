@@ -196,6 +196,7 @@ body.touch #chatlog{bottom:calc(210px + env(safe-area-inset-bottom));width:min(5
 <script>
 // 주요 업데이트 (최신이 위). 배포할 때마다 맨 위에 한 줄 추가 + 버전 올리기
 window.CHANGELOG = [
+  ['1.39','11/29 20:40','🚗 차에 치이면 바로 KO 대신 HP 50 깎임 (두 번 치이면 KO)'],
   ['1.38','11/29 20:30','🏮 다이소 옆 이자카야 하나모트 (몇 분이세요? → 우리 자리 안내, 옆 테이블 여자 2·4명/커플/회식 손님, 알바생) · 🛗 엘리베이터 탑승 연출 · 💬 캐릭터 근처에서 말걸기 (X), 시비 걸면 덤빔'],
   ['1.37','11/29 16:20','🗺 바깥 거리를 실제 지도대로 (디마크 A/B동·KFC·당산원치과·13/12번 출구·골목·하나마토·다이소·올리브영·2호선 당산역) · 🚗 달리는 차, 치이면 사망 · 🧍 아저씨/아가씨/학생/할머니/강아지 행인, 때리면 반격 · 🚪 현관 → 22층 복도 → 🛗 엘리베이터 → 1층 · 🏢 난간 근처에서 점프만 해도 떨어짐'],
   ['1.36','11/29 13:40','🏢 베란다 난간 쪽으로 점프하면 22층에서 뚝 → 당산역 13번 출구 앞 양평로에 착지 (디마크당산 입구로 들어가면 집으로) · 🥊 한마바키 고무고무 펀치 삭제'],
@@ -248,7 +249,7 @@ window.CHANGELOG = [
 </script>
 <script>
 // 옛 버전이 캐시에 남아 친구끼리 안 보이는 일 방지: 새 버전이 올라오면 자동 새로고침
-window.APP_VER='v20261129c';
+window.APP_VER='v20261129d';
 setInterval(function(){
   fetch(location.pathname+'?ver='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
     var m=t.match(/APP_VER='([^']+)'/); if(m&&m[1]!==window.APP_VER) location.reload();
@@ -598,11 +599,15 @@ function updateStreet(dt){ const o=me ? zoneOf(me.z) : 'house'; if (o!==wasOut){
   for (const c of ROAD_CARS){ const u=((now*c.sp)/SPAN + c.ph)%1; c.x = c.dir>0 ? -80+u*SPAN : 110-u*SPAN; c.g.position.x=c.x; }
   // 차에 치이면 사망 (내 화면에서만 판정 → ko 브로드캐스트)
   if (me && !me.dead && !(me.fallT>0) && o==='street' && me.z>207.6 && me.z<224.9){
-    for (const c of ROAD_CARS){ if (Math.abs(me.x-c.x)<2.35+R && Math.abs(me.z-c.z)<0.95+R){ hitByCar(c); break; } } }
+    if (performance.now()>carImmune) for (const c of ROAD_CARS){ if (Math.abs(me.x-c.x)<2.35+R && Math.abs(me.z-c.z)<0.95+R){ hitByCar(c); break; } } }
 }
-function hitByCar(c){ const ux=c.dir, uz=(me.z>c.z?1:-1)*0.4; thump(true); crack(); shake=Math.max(shake,1.0); spawnBlood(me.x,1.0,me.z,ux,uz,30); me.kvx=ux*14; me.kvz=uz*6;
+let carImmune=0;
+// 차에 치이면 HP 50 깎임 (최대 HP의 50%) · 0 되면 KO. 같은 차에 연속으로 안 맞게 1.5초 무적
+function hitByCar(c){ const ux=c.dir, uz=(me.z>c.z?1:-1)*0.6; carImmune=performance.now()+1500; target=null; thump(true); crack(); shake=Math.max(shake,1.0); spawnBlood(me.x,1.0,me.z,ux,uz,30); me.kvx=ux*14; me.kvz=uz*9;
   if (navigator.vibrate) try{ navigator.vibrate([200,60,200]); }catch{}
-  die({ name:'🚗 자동차' }, 'car'); $('koMsg').textContent='🚗 차에 치였어요… 무단횡단 금지!'; }
+  me.flash=0.45; me.hitT=0.35; lastCombat=performance.now(); me.setHp(me.hp-50); me.pop('🚗💥 -50','#ff3b30',true,1.8);
+  if (me.hp<=0){ die({ name:'🚗 자동차' }, 'car'); $('koMsg').textContent='🚗 차에 두 번 치였어요… 무단횡단 금지!'; }
+  else { toast('🚗 쾅! HP -50 · 한 번 더 치이면 KO!'); sys('🚗 차에 치였어요! HP 50 깎임'); sendMove(true); scheduleTrack(); } }
 
 /* ---------------- 22층 복도: 현관문 밖 → 복도 → 엘리베이터 타면 1층 거리로 ---------------- */
 const HALL = { x0:0, x1:22, z0:-152, z1:-147.6, H:2.6, home:18, elev:4 };
@@ -2178,7 +2183,7 @@ function step(){
 }
 requestAnimationFrame(step);
 setInterval(updateHUD, 3000);
-window.__dm = { get me(){return me;}, others, seats, act, NPC, CAT, setCam:(y)=>{ camYaw=y; }, dropPoop:()=>{ catPoopNext=0; }, boardCv:()=>boardCv, get catPoops(){ return catPoops; }, get camYaw(){ return camYaw; }, setBac:v=>{bac=v;}, get bac(){return bac;} };
+window.__dm = { get me(){return me;}, others, seats, act, NPC, CAT, setCam:(y)=>{ camYaw=y; }, dropPoop:()=>{ catPoopNext=0; }, boardCv:()=>boardCv, get catPoops(){ return catPoops; }, get camYaw(){ return camYaw; }, setBac:v=>{bac=v;}, get bac(){return bac;}, ROAD_CARS };
 </script>
 </body>
 </html>
