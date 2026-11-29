@@ -236,6 +236,7 @@ body.touch #chatlog{bottom:calc(210px + env(safe-area-inset-bottom));width:min(5
 <script>
 // 주요 업데이트 (최신이 위). 배포할 때마다 맨 위에 한 줄 추가 + 버전 올리기
 window.CHANGELOG = [
+  ['1.42','11/29 22:20','🐛 거리에서 점프하면 22층 낙사하던 버그 수정 · 🚪 창주 외출은 현관→복도→엘리베이터 (가끔 베란다 점프!) · 떨어진 사람이 안 보이던 버그 수정'],
   ['1.41','11/29 21:40','🚨 경찰 수배 (★ 별, 경찰·순찰차·테이저건, 숨으면 해제) · 🏏 무기 5종 줍기 · 🚪 창주 외출 + 밖에서 한마바키로 행인 폭행'],
   ['1.40','11/29 21:10','📱 버튼 정리 (전투 패드 + 상황별 버튼 + 🍶 술·말 메뉴), 이동 중 버튼 동시 터치, 가로모드 최적화'],
   ['1.39','11/29 20:40','🚗 차에 치이면 바로 KO 대신 HP 50 깎임 (두 번 치이면 KO)'],
@@ -291,7 +292,7 @@ window.CHANGELOG = [
 </script>
 <script>
 // 옛 버전이 캐시에 남아 친구끼리 안 보이는 일 방지: 새 버전이 올라오면 자동 새로고침
-window.APP_VER='v20261129f';
+window.APP_VER='v20261129g';
 setInterval(function(){
   fetch(location.pathname+'?ver='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
     var m=t.match(/APP_VER='([^']+)'/); if(m&&m[1]!==window.APP_VER) location.reload();
@@ -1303,14 +1304,14 @@ function doActEffect(av, type, p, mine){
   else if (type==='cheers'){ av.raise=1.2; av.pop('짠! 🥂'); if (mine||near) clink(mine?0.4:0.25); }
   else if (type==='jump'){ av.jump=0.6; }
   else if (type==='fall'){ if (av!==me){ if (p && isFinite(p.x) && isFinite(p.z)){ av.x=+p.x; av.z=+p.z; } const dx=p?Math.sign(num(+p.dx)):0, dz=p?Math.sign(num(+p.dz)):0; av.fallDir=[dx,dz]; av.dead=true; av.sit=-1; av.jump=0; } av.fallT=0.001; av.say('으아아아아악!!! 😱'); if (mine||near) scream(); if (!mine) killFeed('', 'fall', av.name); sys(`🏢 ${av.name} 22층 베란다에서 뛰어내림!`); }
-  else if (type==='land'){ av.fallT=0; av.dead=false; av.jump=0; if (av!==me && p && isFinite(p.x) && isFinite(p.z)){ av.x=+p.x; av.z=+p.z; } av.pop('쿵!! 😵','#ffcc00',true,1.8); if (near) thump(true); }
+  else if (type==='land'){ av.fallT=0; av.g.visible=true; av.dead=false; av.jump=0; if (av!==me && p && isFinite(p.x) && isFinite(p.z)){ av.x=+p.x; av.z=+p.z; } av.pop('쿵!! 😵','#ffcc00',true,1.8); if (near) thump(true); }
   else if (type==='poop'){ poopFx(av, mine||near); }
   else if (type==='ko'){ av.dead=true; av.setHp(0); if (!mine) killFeed(p&&p.by?String(p.by):'', p&&p.w?String(p.w):'', av.name); sys(`💀 ${av.name} KO!${p && p.by ? ' ('+String(p.by).slice(0,12)+' 승)' : ''}`); }
   else if (type==='pet' || type==='churu'){ av.raise=0.8; av.pop(type==='churu'?'🍥 츄르 냠':'🐱 쓰담쓰담','#ffc4d6'); if (!mine) CAT.react(type, av); }
   else if (type==='cond'){ av.pop('🧃 컨디션 꿀꺽!','#ffe27a',true,1.6); if (mine||near) gulp(); }
   else if (type==='faint'){ av.dead=true; av.sit=-1; if (p && isFinite(p.x) && isFinite(p.z) && av!==me){ av.x=+p.x; av.z=+p.z; av.ry=Math.PI/2; } av.pop('zZZ 💤','#c9b6ff',true,1.2); if (p && p.slip){ sys(`💩 ${av.name} 냥이 똥 밟고 미끄러짐!`); killFeed('냥이', 'catpoop', av.name); if (near) plop(); } else { sys(`🍺 ${av.name} 필름 끊김… (5병 넘음)`); killFeed('', 'faint', av.name); } }
   else if (type==='wake'){ if (av.hp>0) av.dead=false; if (p && isFinite(p.x) && isFinite(p.z) && av!==me){ av.x=+p.x; av.z=+p.z; } av.pop('…여기 어디야','#ffffff'); }
-  else if (type==='respawn'){ av.fallT=0; av.dead=false; av.setHp(100); av.sit=-1; av.x=HOUSE.spawn.x; av.z=HOUSE.spawn.z; av.ry=HOUSE.spawn.ry; av.pop('부활!','#9fe8ff'); }
+  else if (type==='respawn'){ av.fallT=0; av.g.visible=true; av.dead=false; av.setHp(100); av.sit=-1; av.x=HOUSE.spawn.x; av.z=HOUSE.spawn.z; av.ry=HOUSE.spawn.ry; av.pop('부활!','#9fe8ff'); }
   else if (type==='shot'){ av.setFill(0); av.raise=1.0; if (p && p.d!=null) av.setDrinks(p.d); av.pop(['캬~','크으','원샷!','한 잔 더'][Math.floor(Math.random()*4)],'#ffffff'); if (mine||near) gulp(); updateHUD(); }
 }
 function act(type){
@@ -1360,12 +1361,33 @@ const NPC = (()=>{
     { p:[5.0,2.9], wait:5, say:'줴줴이야' },                      // 거실 테이블 옆
   ].map(o=>({ ...o, p:[o.p[0]*S, o.p[1]*S] }));
   const SPEED=0.9; let route=null, total=0;
-  // 🚪 외출: 10분마다 4분 동안 당산역 앞 거리 산책 (시계 기준이라 모두 같은 시각). 첫 1분은 한마바키 시간과 겹침
-  const OUT_EVERY=600000, OUT_LEN=240000, OUT_SAY=['편의점 갈까…','당산역 사람 많네','줴줴이야~','다이소 뭐 살 거 있었는데','KFC 땡긴다','바람 좋다 🍃'];
-  const SROUTE=[[0,201.3],[0,203.8],[-48,203.8],[-48,228.4],[80,228.4],[80,203.8],[0,203.8],[0,201.3]]; const sSeg=[]; let sLen=0;
-  for (let i=0;i<SROUTE.length-1;i++){ const a=SROUTE[i], b=SROUTE[i+1], d=Math.hypot(b[0]-a[0],b[1]-a[1]); sSeg.push([a,b,sLen,d]); sLen+=d; }
-  function outPos(){ const u=Date.now()%OUT_EVERY; if (u>=OUT_LEN) return null; const dist=u/OUT_LEN*sLen; for (const [a,b,s0,d] of sSeg){ if (dist<=s0+d){ const k=(dist-s0)/d; return [a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k, Math.atan2(b[0]-a[0], b[1]-a[1])]; } } return null; }
-  let wasOut=null, outSayKey=-1;
+  // 🚪 외출: 10분 주기로 4분 반. 현관 → 22층 복도 → 엘리베이터 → 거리 한 바퀴 → 엘리베이터 → 집. 홀수 주기엔 베란다 난간에서 뛰어내려서 나감
+  // 시계 기준 일정이라 모두 같은 장면을 봐요. 한마바키(5분마다 첫 1분)가 거리에 있을 때 터지도록 40초 앞당겨 시작
+  const OUT_EVERY=600000, OUT_LEN=270000, OUT_SHIFT=40000, OUT_SAY=['편의점 갈까…','당산역 사람 많네','줴줴이야~','다이소 뭐 살 거 있었는데','KFC 땡긴다','바람 좋다 🍃'];
+  const SLOOP=[[0,201.3],[0,203.8],[-48,203.8],[-48,228.4],[80,228.4],[80,203.8],[0,203.8],[0,201.3]];
+  const HALLGO=[[HALL.home,-151.6],[HALL.home,-149.8],[HALL.elev,-149.8],[HALL.elev,-148.0]];
+  const CABP=[(CAB.x0+CAB.x1)/2, (CAB.z0+CAB.z1)/2], WALK=1.5, CABT=9;
+  function housePos(T){ const now=T%total; const r=route.find(q=>now>=q.t0&&now<q.t1)||route[0]; if (r.kind==='walk'){ const k=(now-r.t0)/(r.t1-r.t0); return [r.a[0]+(r.b[0]-r.a[0])*k, r.a[1]+(r.b[1]-r.a[1])*k]; } return [r.x, r.z]; }
+  let plan=null;
+  function buildPlan(cyc){ const T0=(cyc*OUT_EVERY-OUT_SHIFT)/1000, jumpOut=cyc%2===1, segs=[]; let t=0;
+    const walkPts=(pts,sp=WALK)=>{ for (let i=0;i<pts.length-1;i++){ const a=pts[i], b=pts[i+1], d=Math.hypot(b[0]-a[0],b[1]-a[1]); if (d<1e-3) continue; segs.push({ k:'walk', t0:t, t1:t+d/sp, a, b }); t+=d/sp; } };
+    const wait=(x,z,dur,k='wait',ry=0)=>{ segs.push({ k, t0:t, t1:t+dur, x, z, ry }); t+=dur; };
+    const p0=housePos(T0), door=[HOUSE.W-0.5, 2.85*SCALE];
+    if (jumpOut){ const rail=[0.55, (DECK_Z0+RAIL_Z)/2]; walkPts(path(p0, rail)); wait(rail[0], rail[1], 1.2, 'prep', -Math.PI/2); segs.push({ k:'fall', t0:t, t1:t+1.9, x:rail[0], z:rail[1] }); t+=1.9; wait(STREET.land[0], STREET.land[1], 1.5, 'land'); }
+    else { walkPts(path(p0, door)); walkPts(HALLGO); wait(CABP[0], CABP[1], CABT, 'cab', Math.PI); }
+    const back=[]; let bt=0; // 귀가 구간 (거꾸로)
+    { const pts=[...HALLGO].reverse(); for (let i=0;i<pts.length-1;i++) bt+=Math.hypot(pts[i+1][0]-pts[i][0], pts[i+1][1]-pts[i][1])/WALK; }
+    const pEnd=housePos(T0+OUT_LEN/1000), homePath=path(door, pEnd); for (let i=0;i<homePath.length-1;i++) bt+=Math.hypot(homePath[i+1][0]-homePath[i][0], homePath[i+1][1]-homePath[i][1])/WALK; bt+=CABT;
+    let L=0; for (let i=0;i<SLOOP.length-1;i++) L+=Math.hypot(SLOOP[i+1][0]-SLOOP[i][0], SLOOP[i+1][1]-SLOOP[i][1]);
+    const streetT=Math.max(30, OUT_LEN/1000 - t - bt); const pts=jumpOut ? [[STREET.land[0],STREET.land[1]], ...SLOOP.slice(1)] : SLOOP; walkPts(pts, L/streetT);
+    wait(CABP[0], CABP[1], CABT, 'cab', Math.PI); walkPts([...HALLGO].reverse()); walkPts(homePath);
+    return { cyc, segs, end:t, jumpOut }; }
+  function outPos(){ const ms=Date.now()+OUT_SHIFT, cyc=Math.floor(ms/OUT_EVERY), u=(ms%OUT_EVERY)/1000; if (!route) build();
+    if (!plan || plan.cyc!==cyc) plan=buildPlan(cyc); if (u>=plan.end) return null;
+    const r=plan.segs.find(q=>u>=q.t0&&u<q.t1); if (!r) return null; const k=(u-r.t0)/(r.t1-r.t0);
+    if (r.k==='walk') return { x:r.a[0]+(r.b[0]-r.a[0])*k, z:r.a[1]+(r.b[1]-r.a[1])*k, ry:Math.atan2(r.b[0]-r.a[0], r.b[1]-r.a[1]), moving:true, k:'walk' };
+    return { x:r.x, z:r.z, ry:r.ry, moving:false, k:r.k, ft:(u-r.t0), jumpOut:plan.jumpOut }; }
+  let wasOut=null, outSayKey=-1, lastLeg='';
   function build(){ grid(); route=[]; let t=0;
     stops.forEach((st,i)=>{ const nx=stops[(i+1)%stops.length]; const ps=path(st.p, nx.p);
       route.push({ kind:'wait', t0:t, t1:t+st.wait, x:ps[0][0], z:ps[0][1], say:st.say, idx:i }); t+=st.wait;
@@ -1443,16 +1465,19 @@ const NPC = (()=>{
     ox+=av.kvx*dt; oz+=av.kvz*dt; const back=Math.exp(-1.2*dt); ox*=back; oz*=back;
     const now=(Date.now()/1000) % total; if (!route[seg] || now<route[seg].t0 || now>=route[seg].t1){ seg=route.findIndex(r=>now>=r.t0&&now<r.t1); if (seg<0) seg=0; }
     const r=route[seg]; const op=outPos(), out=!!op;
-    if (out!==wasOut){ if (wasOut!==null){ sys(out?'🚪 창주가 외출했어요! (당산역 13번 출구 앞)':'🏠 창주가 집에 돌아왔어요'); if (!out && angry) calm(); } wasOut=out; ox=oz=0; if (!angry && op){ cx=op[0]; cz=op[1]; } }
+    if (out!==wasOut){ if (wasOut!==null){ sys(out?(plan&&plan.jumpOut?'🪂 창주가 베란다로 가요… 설마?!':'🚪 창주가 외출해요 (현관 → 복도 → 엘리베이터)'):'🏠 창주가 집에 돌아왔어요'); if (!out && angry) calm(); } wasOut=out; ox=oz=0; if (!angry && op){ cx=op.x; cz=op.z; } }
+    if (op && op.k!==lastLeg){ if (op.k==='prep') av.say('간다아아!! 🪂'); else if (op.k==='fall'){ av.say('으아아아아악!!! 😱'); if (near(av)) scream(); sys('🪂 창주가 22층 베란다에서 뛰어내렸어요!'); } else if (op.k==='land'){ av.pop('쿵!! 😵','#ffcc00',true,1.8); if (near(av)) thump(true); av.say('멀쩡하네 ㅋ'); } else if (op.k==='cab' && lastLeg==='walk') av.say(zoneOf(av.z)==='street'?'집 가자~':'1층 가자~'); lastLeg=op.k; }
+    if (!op || op.k!=='fall'){ if (av.fallT>0 || !av.g.visible){ av.fallT=0; av.g.visible=true; } }
     if (angry){ if (updateAngry(dt)){ wasAngry=true; av.tick(dt,t); return; } }
-    if (out){ av.x=op[0]; av.z=op[1]; if (performance.now()-lastHurt>900){ av.ry=op[2]; av.moving=true; } else av.moving=false;
-      const sk=Math.floor(Date.now()/22000); if (sk!==outSayKey && !rage){ outSayKey=sk; if (Math.random()<0.7) av.say(OUT_SAY[sk%OUT_SAY.length]); } }
+    if (out){ av.x=op.x; av.z=op.z; av.ry=op.ry; av.moving=op.moving && performance.now()-lastHurt>900;
+      if (op.k==='fall'){ av.fallDir=[-1,0]; av.fallT=Math.max(0.001, op.ft); }
+      const sk=Math.floor(Date.now()/22000); if (sk!==outSayKey && !rage && zoneOf(op.z)==='street' && op.moving){ outSayKey=sk; if (Math.random()<0.7) av.say(OUT_SAY[sk%OUT_SAY.length]); } }
     else if (r.kind==='walk' && performance.now()-lastHurt>900){ const k=(now-r.t0)/(r.t1-r.t0); av.x=r.a[0]+(r.b[0]-r.a[0])*k; av.z=r.a[1]+(r.b[1]-r.a[1])*k; av.ry=Math.atan2(r.b[0]-r.a[0], r.b[1]-r.a[1]); av.moving=true; }
     else if (r.kind==='walk'){ const k=(now-r.t0)/(r.t1-r.t0); av.x=r.a[0]+(r.b[0]-r.a[0])*k; av.z=r.a[1]+(r.b[1]-r.a[1])*k; av.moving=false; }
     else { av.x=r.x; av.z=r.z; av.moving=false;
       if (me){ const d=Math.hypot(me.x-av.x, me.z-av.z); if (d<3) av.ry=Math.atan2(me.x-av.x, me.z-av.z); }
       const key=Math.floor((Date.now()/1000)/total)*100+r.idx; if (key!==lastSay && now-r.t0<1.5 && performance.now()-lastHurt>4000){ lastSay=key; if (r.say) av.say(r.say); } }
-    if (wasAngry){ ox=cx-av.x; oz=cz-av.z; if (zoneOf(cz)!==zoneOf(av.z) || Math.hypot(ox,oz)>25){ ox=oz=0; } wasAngry=false; }
+    if (wasAngry){ ox=cx-av.x; oz=cz-av.z; if (zoneOf(cz)!==zoneOf(av.z)){ ox=oz=0; } wasAngry=false; }
     if (Math.abs(ox)+Math.abs(oz)>0.01){ [av.x,av.z]=collide(av.x+ox, av.z+oz); }
     cx=av.x; cz=av.z;
     av.tick(dt, t);
@@ -2189,10 +2214,10 @@ function respawn(){
 }
 // 22층 베란다: 테라스 난간 쪽으로 점프하면서 밀면 난간 넘어 낙사
 const RAIL_X=0, RAIL_Z=8.11*SCALE, DECK_X1=2.64*SCALE, DECK_Z0=5.57*SCALE;
-function railOut(x,z,vx,vz){ if (x>DECK_X1 || z<DECK_Z0) return null; const e=R+0.12;
+function railOut(x,z,vx,vz){ if (zoneOf(z)!=='house' || x>DECK_X1 || z<DECK_Z0 || z>RAIL_Z+1) return null; const e=R+0.12;
   if (vx<-0.3 && x<RAIL_X+e) return [-1,0]; if (vz>0.3 && z>RAIL_Z-e) return [0,1]; return null; }
 // 난간 가까이(약 1m)에서 점프하면 방향 상관없이 가까운 난간 쪽으로 넘어감
-function railNear(x,z){ if (x>DECK_X1 || z<DECK_Z0) return null; const dl=x-RAIL_X, db=RAIL_Z-z, NEAR=1.0; if (Math.min(dl,db)>NEAR) return null; return dl<db ? [-1,0] : [0,1]; }
+function railNear(x,z){ if (zoneOf(z)!=='house' || x>DECK_X1 || z<DECK_Z0 || z>RAIL_Z+1) return null; const dl=x-RAIL_X, db=RAIL_Z-z, NEAR=1.0; if (Math.min(dl,db)>NEAR) return null; return dl<db ? [-1,0] : [0,1]; }
 function fallOff(dir){ if (!me || me.dead || me.fallT>0) return; if (me.sit>=0) standUp(); target=null; me.dead=true; me.jump=0; me.fallDir=dir; me.fallT=0.001;
   send('act',{ type:'fall', x:+me.x.toFixed(2), z:+me.z.toFixed(2), dx:dir[0], dz:dir[1] }); sendMove(true); doActEffect(me,'fall',null,true); shake=Math.max(shake,0.4);
   if (navigator.vibrate) try{ navigator.vibrate([60,40,200]); }catch{}
